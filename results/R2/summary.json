@@ -1,0 +1,37 @@
+{
+  "run": "R2",
+  "description": "Improvement 1 (class imbalance): R1 + median-frequency class-weighted CE",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "amp": false,
+  "resolution_hw": [
+    240,
+    320
+  ],
+  "batch_size": 8,
+  "params_total": 14329659,
+  "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+  "epochs_planned": 18,
+  "epochs_run": 18,
+  "finished": true,
+  "stopped_early": false,
+  "best_epoch": 17,
+  "best_val_miou": 0.642816918677403,
+  "best_val_pixel_acc": 0.897588868172189,
+  "best_val_per_class_iou": {
+    "Sky": 0.9401119187331289,
+    "Building": 0.7829675036412789,
+    "Pole": 0.15293320390483342,
+    "Road": 0.9306043219370725,
+    "Pavement": 0.7891613771879208,
+    "Tree": 0.9024461156478754,
+    "SignSymbol": 0.27330147394684756,
+    "Fence": 0.5653098547247174,
+    "Car": 0.7876203233544127,
+    "Pedestrian": 0.33124332249335176,
+    "Bicyclist": 0.615286689879994
+  },
+  "train_seconds_total": 1550.88,
+  "mean_epoch_seconds": 86.16000000000001,
+  "updated_utc": "2026-11-26T14:40:03Z"
+}

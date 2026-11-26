@@ -1,0 +1,37 @@
+{
+  "run": "R0",
+  "description": "Baseline: small U-Net from scratch, 240x320, plain CE",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "amp": false,
+  "resolution_hw": [
+    240,
+    320
+  ],
+  "batch_size": 8,
+  "params_total": 1942747,
+  "weights_source": "random init (from scratch)",
+  "epochs_planned": 18,
+  "epochs_run": 18,
+  "finished": true,
+  "stopped_early": false,
+  "best_epoch": 18,
+  "best_val_miou": 0.4228294083250594,
+  "best_val_pixel_acc": 0.878047261006286,
+  "best_val_per_class_iou": {
+    "Sky": 0.9426199555239789,
+    "Building": 0.8237498630138221,
+    "Pole": 0.0,
+    "Road": 0.9467026876234244,
+    "Pavement": 0.7959244515831625,
+    "Tree": 0.7847795434769067,
+    "SignSymbol": 0.0,
+    "Fence": 0.0,
+    "Car": 0.3573469903543586,
+    "Pedestrian": 0.0,
+    "Bicyclist": 0.0
+  },
+  "train_seconds_total": 1122.21,
+  "mean_epoch_seconds": 62.345,
+  "updated_utc": "2026-11-26T13:49:10Z"
+}

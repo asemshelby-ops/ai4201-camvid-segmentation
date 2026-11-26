@@ -1,0 +1,30 @@
+/home/user/src/data.py:93: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  y = torch.from_numpy(np.ascontiguousarray(mask)).long()
+
+== baseline_small_unet (params=1942747, weights=random init (from scratch)) ==
+step 1: output shape [4, 11, 240, 320] loss 2.2967 finite=True
+step 2: output shape [4, 11, 240, 320] loss 2.1226 finite=True
+test 1 PASSED (1.56 s per fwd+bwd step, batch 4)
+overfit step  1: loss 2.3308
+overfit step 10: loss 1.7414
+overfit step 20: loss 1.4466
+overfit step 30: loss 1.2834
+overfit step 40: loss 1.1318
+overfit step 50: loss 1.0098
+loss 2.3308 -> 1.0098 (ratio 0.433); 1.21 s per step, batch 8
+test 2 PASSED (final loss < 50% of initial loss)
+
+== main_unet_resnet18 (params=14329659, weights=segmentation_models_pytorch encoder_weights='imagenet') ==
+step 1: output shape [4, 11, 240, 320] loss 2.6276 finite=True
+step 2: output shape [4, 11, 240, 320] loss 2.2724 finite=True
+test 1 PASSED (0.77 s per fwd+bwd step, batch 4)
+overfit step  1: loss 2.6537
+overfit step 10: loss 1.0150
+overfit step 20: loss 0.5581
+overfit step 30: loss 0.3383
+overfit step 40: loss 0.2355
+overfit step 50: loss 0.1781
+loss 2.6537 -> 0.1781 (ratio 0.067); 1.70 s per step, batch 8
+test 2 PASSED (final loss < 50% of initial loss)
+
+ALL SMOKE TESTS PASSED in 152.4 s (charged to budget; cumulative 152.4 s)

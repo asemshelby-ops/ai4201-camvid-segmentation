@@ -1,0 +1,5 @@
+fresh-process re-evaluation of checkpoints/R4/best.pt and checkpoints/R0/best.pt on TEST
+exact equality with results/test_metrics.json (all metrics, per-class values, confusion matrices): True
+final (R4): stored mIoU=0.5427489619415949 recomputed mIoU=0.5427489619415949 stored acc=0.8532622449057268 recomputed acc=0.8532622449057268
+baseline (R0): stored mIoU=0.4055880385581176 recomputed mIoU=0.4055880385581176 stored acc=0.8593912422424385 recomputed acc=0.8593912422424385
+RECHECK PASSED

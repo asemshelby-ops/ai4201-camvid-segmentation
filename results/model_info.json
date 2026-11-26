@@ -1,0 +1,30 @@
+{
+  "baseline_small_unet": {
+    "arch": "small_unet",
+    "encoder": "none (plain conv blocks)",
+    "weights_source": "random init (from scratch)",
+    "params_total": 1942747,
+    "params_trainable": 1942747,
+    "output_shape_for_1x3x240x320": [
+      1,
+      11,
+      240,
+      320
+    ]
+  },
+  "main_unet_resnet18": {
+    "arch": "smp_unet",
+    "encoder": "resnet18",
+    "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+    "params_total": 14329659,
+    "params_trainable": 14329659,
+    "params_encoder": 11176512,
+    "params_decoder_and_head": 3153147,
+    "output_shape_for_1x3x240x320": [
+      1,
+      11,
+      240,
+      320
+    ]
+  }
+}

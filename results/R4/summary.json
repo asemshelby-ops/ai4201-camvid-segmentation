@@ -1,0 +1,37 @@
+{
+  "run": "R4",
+  "description": "Augmentation ablation: R2 configuration (class-weighted CE) with train augmentation off",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "amp": false,
+  "resolution_hw": [
+    240,
+    320
+  ],
+  "batch_size": 8,
+  "params_total": 14329659,
+  "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+  "epochs_planned": 18,
+  "epochs_run": 18,
+  "finished": true,
+  "stopped_early": false,
+  "best_epoch": 17,
+  "best_val_miou": 0.6454941760804899,
+  "best_val_pixel_acc": 0.9023908552266415,
+  "best_val_per_class_iou": {
+    "Sky": 0.9348961151946513,
+    "Building": 0.7918867084355421,
+    "Pole": 0.09799338895927075,
+    "Road": 0.9432996667061596,
+    "Pavement": 0.8007119257921483,
+    "Tree": 0.8941942110862467,
+    "SignSymbol": 0.2979188921350339,
+    "Fence": 0.5808870421720087,
+    "Car": 0.773429155321763,
+    "Pedestrian": 0.344272613555784,
+    "Bicyclist": 0.6409462175267806
+  },
+  "train_seconds_total": 1458.14,
+  "mean_epoch_seconds": 81.00777777777776,
+  "updated_utc": "2026-11-26T15:18:52Z"
+}

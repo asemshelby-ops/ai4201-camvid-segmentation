@@ -1,0 +1,78 @@
+# PROGRESS (resume file - read this first)
+
+Project root: `/home/user`. Everything is driven from `src/` with JSON configs in `configs/`.
+To resume any interrupted training run: `python3 src/train.py --config configs/<RUN>.json` (auto-resumes
+from `checkpoints/<RUN>/last.pt`; a finished run exits immediately). Budget ledger: `logs/time_log.csv`
+(last row = cumulative seconds used of 8100).
+
+## 2026-11-26T13:30Z - Phases 0, 1, 2 (and Phase 3 code) done
+**Done**
+- Phase 0: `logs/environment.txt` (Python 3.13.18, 4 cores, 16 GB, no CUDA), `requirements.txt`,
+  compute mode = CPU, 240x320, batch 8 (DECISIONS.md D1, D2).
+- Phase 1: CamVid cloned to `data/SegNet-Tutorial` (commit in DECISIONS.md D3). `python3 src/data.py --check`
+  -> `logs/data_check.txt` (ALL CHECKS PASSED: 367/101/233, all 480x360, labels within 0..11),
+  `results/class_stats.csv`, `results/class_weights.json`. Figures: `figures/class_distribution.png`,
+  `figures/sample_data.png`.
+- Phase 2: `src/models.py`; `results/model_info.json` (baseline 1,942,747 params; main 14,329,659 params,
+  pretrained weights downloaded through smp). `logs/smoke_tests.txt` - both models pass (shape, finite loss,
+  overfit). Smoke time charged to budget.
+- Phase 3: `src/train.py`, `src/metrics.py` (`logs/metric_test.txt` - ALL METRIC TESTS PASSED).
+- `EXPERIMENTS.md` has the hypotheses for R0-R4 (written before any run).
+
+**Left (in order)**
+1. `figures/architecture.png` (`python3 src/figures.py architecture`).
+2. Probes (epoch 1) for R0 and R1 -> set `epochs` in every config -> finish R0, R1, R2, R3 (R4 if budget).
+3. Phase 5 evaluation/timing/figures, Phase 6 ERROR_FACTS.md, Phase 7 README + notebook, Phase 8 HANDOFF.md
+   + consistency check, Phase 9 zip.
+
+## 2026-11-26T13:56Z - Phase 4 in progress
+**Done / verified**
+- Probes: R0 70 s/epoch, R1 91 s/epoch (`logs/time_log.csv`). Epoch plan: **18 epochs for every run**
+  (R0+R1+R2+R3 projected ~5400 s incl. smoke tests; R4 only if >= one R1-length run + margin is left).
+- `figures/architecture.png`, `figures/architecture_baseline.png` done and visually checked.
+- **R0 finished**: 18/18 epochs, best val mIoU 0.4228 (epoch 18), 1122 s (`results/R0/summary.json`). Resume path verified
+  (probe epoch 1 -> resumed epochs 2-18).
+- Background chain running: R1 (resume) -> R2 probe -> R2 run. Logs: `logs/R1_train.log`, `logs/R2_train.log`.
+- Written but not yet run: `src/evaluate.py`, `src/timing.py`, `src/analysis.py`, `src/figures.py final`,
+  `src/make_reports.py`, `src/check_handoff.py`, `src/build_notebook.py`.
+
+**Left (in order)**
+1. Wait for R1, R2 (if the chain died: `python3 src/train.py --config configs/R1.json`, then R2 the same way).
+2. `python3 src/evaluate.py --run R1 --split val` and R2 -> pick the better as R3 parent -> write `configs/R3.json`
+   (copy of parent with `"size": [180, 240]`, run "R3") -> probe + run R3. R4 (`augment: false`) if budget remains.
+3. Phase 5: val eval all runs; `evaluate.py --final F --baseline R0`; `--recheck`; cross-resolution val eval of F at
+   180x240 and 360x480; `timing.py`; `evaluate.py --table`; `analysis.py`; `figures.py final`.
+4. Phase 6-8: fill `notes/observations.json` (verdicts, visual facts), `make_reports.py`, `check_handoff.py`.
+5. Phase 7 notebook: `build_notebook.py --final F --smoke` -> execute with nbconvert in a scratch dir -> rebuild without
+   `--smoke`; log the smoke time with `utils.log_time`.
+6. Phase 9: zip + send.
+
+## 2026-11-26T14:43Z - R1, R2 finished; R3 running; R4 queued behind a budget guard
+- **R1 finished**: 18/18 epochs, best val mIoU 0.5833 (epoch 18), 1554 s.
+- **R2 finished**: 18/18 epochs, best val mIoU 0.6428 (epoch 17), 1551 s. Parent of R3/R4 = R2 (`results/parent_selection.json`).
+- Budget used after the R3 probe: 4473 s of 8100 s (`logs/time_log.csv`).
+- Running in background: `sh src/run_followups.sh` = R3 probe -> R3 run -> `budget_guard.py` -> (R4 probe -> R4 run).
+  It appends `FOLLOWUPS_DONE` to `logs/followup_configs.log` when finished. If it died: re-run
+  `python3 src/train.py --config configs/R3.json` (and R4 if `logs/budget_guard.txt` says RUN).
+- Left: items 3-6 of the previous list (Phase 5 onward). Final model will be chosen by best val mIoU (currently R2).
+
+## 2026-11-26T15:30Z - Phases 4-8 done
+- **All runs finished** (18/18 epochs each, no early stop): best val mIoU R0 0.4228, R1 0.5833, R2 0.6428, R3 0.6178, R4 0.6455.
+- **Final model = R4** (DECISIONS.md D23). TEST: final R4 mIoU 0.5427 / pixel acc 0.8533; baseline R0 mIoU 0.4056 / pixel acc 0.8594
+  (`results/test_metrics.json`); fresh-process recheck passed (`logs/eval_recheck.txt`).
+- Phase 5 outputs written: `results/test_metrics.json`, `test_per_class_iou.csv`, `timing_all.csv`, `resolution_vs_time.csv`,
+  `experiments_table.csv`, comparison tables; all figures in `figures/` (opened and checked).
+- Phase 6-8: `ERROR_FACTS.md`, `README.md`, `HANDOFF.md`, `EXPERIMENTS.md` outcomes generated by `src/make_reports.py`
+  from result files + `notes/observations.json`; `python3 src/check_handoff.py` -> CONSISTENCY CHECK PASSED
+  (`logs/consistency_check.txt`).
+- Phase 7 notebook: executed with SMOKE_TEST=True in a scratch dir (`logs/notebook_smoke.txt`), saved with
+  SMOKE_TEST=False and no outputs at `notebooks/AI4201_Project16_Colab.ipynb`.
+- Training budget used: 6782.1 s of 8100 s (`logs/time_log.csv`).
+
+## 2026-11-26T15:30Z - Phase 9 done - PROJECT COMPLETE
+- `deliverables/AI4201_Project16_code_results.zip` built (src, configs, notebooks, results, figures, logs, notes, docs,
+  `checkpoints/R4/best.pt` (final) and `checkpoints/R0/best.pt` (baseline); no dataset, no `last.pt`).
+- Verified from a clean extraction of the zip: `check_handoff.py` passes and `evaluate.py --recheck` reproduces the test metrics.
+- Nothing is left for this session. Out of scope (other session): report and slides, written from `HANDOFF.md`.
+- If a document is edited by hand, re-run `python3 src/check_handoff.py`; to regenerate the documents:
+  `python3 src/make_reports.py --final R4 --baseline R0 --runs R0 R1 R2 R3 R4 --res-parent R2 --pairs R1:R0 R2:R1 R3:R2 R3:R1 R4:R2 R4:R0`.

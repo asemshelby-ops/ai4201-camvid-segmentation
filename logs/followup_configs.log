@@ -1,0 +1,3 @@
+parent=R2  R1=0.5833  R2=0.6428
+budget guard: used 5263s, left 2837s, optional run needs ~1978s (18 x 86.3s x 1.08 + 300s reserve) -> RUN
+FOLLOWUPS_DONE

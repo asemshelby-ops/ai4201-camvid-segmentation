@@ -1,0 +1,17 @@
+CamVid root: /home/user/data/SegNet-Tutorial/CamVid
+[train] images=367 expected=367 -> OK
+[train] image/mask missing-or-size-mismatch=0 -> OK
+[train] distinct (W,H) sizes=[(480, 360)]
+[train] mask values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] within 0..11 -> OK
+[train] total pixels=63417600 void pixels=2503995 (3.9484%)
+[val] images=101 expected=101 -> OK
+[val] image/mask missing-or-size-mismatch=0 -> OK
+[val] distinct (W,H) sizes=[(480, 360)]
+[val] mask values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] within 0..11 -> OK
+[val] total pixels=17452800 void pixels=297271 (1.7033%)
+[test] images=233 expected=233 -> OK
+[test] image/mask missing-or-size-mismatch=0 -> OK
+[test] distinct (W,H) sizes=[(480, 360)]
+[test] mask values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] within 0..11 -> OK
+[test] total pixels=40262400 void pixels=1543383 (3.8333%)
+OVERALL: ALL CHECKS PASSED

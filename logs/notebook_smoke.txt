@@ -1,0 +1,15 @@
+Colab notebook smoke run (SMOKE_TEST=True) executed with: jupyter nbconvert --to notebook --execute
+fresh scratch directory; the notebook cloned the dataset itself, wrote src/, trained 1 epoch on 16 train images at 360x480,
+evaluated 8 val / 8 test images, timed 3 resolutions and plotted. NUMBERS BELOW ARE NOT RESULTS (tiny subset).
+nbconvert exit code: 0; error outputs in executed notebook: 0; code cells: 17
+wall-clock: 44.3 s (charged to the training budget; cumulative 6782.1 s)
+--- selected notebook output lines ---
+torch 2.15.0+cpu | CUDA: False | CPU only
+{'train': 367, 'val': 101, 'test': 233}
+ALL METRIC TESTS PASSED
+OVERALL: ALL CHECKS PASSED
+[SMOKE_360x480] device=cpu threads=4 amp=False params=14329659 weights=segmentation_models_pytorch encoder_weights='imagenet' epochs=1 train=16 val=8
+[SMOKE_360x480] 2026-11-26T15:26:06Z ep 1/1 train_loss=2.5105 val_loss=2.5317 val_mIoU=0.0251 val_acc=0.0614 *best* 10s (cum 10s)
+val  mIoU 0.0251  pixel acc 0.0614
+test mIoU 0.0214  pixel acc 0.0505
+PIPELINE OK (SMOKE_TEST subset - numbers are NOT results)

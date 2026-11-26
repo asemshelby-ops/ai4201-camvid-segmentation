@@ -1,0 +1,17 @@
+# Exact versions installed in the environment that produced the results (CPU wheels of torch/torchvision).
+# CPU wheels: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+pillow==13.0.0.post1
+scikit-learn==1.9.1
+tqdm==4.70.1
+segmentation-models-pytorch==0.6.0
+jupyter==1.1.1
+nbconvert==7.17.2
+timm==1.0.31
+huggingface-hub==2.4.0
+safetensors==0.8.0

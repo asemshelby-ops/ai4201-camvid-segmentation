@@ -1,0 +1,10 @@
+python: 3.13.18
+platform: Linux-6.18.44-fc-v880-x86_64-with-glibc2.39
+cpu_cores: 4
+cpu_model: Intel(R) Xeon(R) Processor @ 2.10GHz
+MemTotal:       16473316 kB
+MemAvailable:   15236688 kB
+disk_free_GB: 61.7
+torch: 2.15.0+cpu
+cuda_available: False
+torch_num_threads_default: 4

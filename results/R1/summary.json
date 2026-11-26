@@ -1,0 +1,37 @@
+{
+  "run": "R1",
+  "description": "Main: U-Net + ImageNet-pretrained ResNet-18 encoder, 240x320, plain CE",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "amp": false,
+  "resolution_hw": [
+    240,
+    320
+  ],
+  "batch_size": 8,
+  "params_total": 14329659,
+  "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+  "epochs_planned": 18,
+  "epochs_run": 18,
+  "finished": true,
+  "stopped_early": false,
+  "best_epoch": 18,
+  "best_val_miou": 0.583297568936275,
+  "best_val_pixel_acc": 0.9211343827152074,
+  "best_val_per_class_iou": {
+    "Sky": 0.9420514329461831,
+    "Building": 0.886804064502295,
+    "Pole": 0.02423016408181614,
+    "Road": 0.9619466968943515,
+    "Pavement": 0.8573506548262141,
+    "Tree": 0.8902675087157552,
+    "SignSymbol": 0.4131926893506079,
+    "Fence": 0.6241702046201912,
+    "Car": 0.4995703214617625,
+    "Pedestrian": 0.3147781859282283,
+    "Bicyclist": 0.0019113349716204518
+  },
+  "train_seconds_total": 1553.85,
+  "mean_epoch_seconds": 86.32499999999999,
+  "updated_utc": "2026-11-26T14:13:48Z"
+}

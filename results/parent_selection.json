@@ -1,0 +1,6 @@
+{
+  "parent_of_R3_and_R4": "R2",
+  "rule": "higher best validation mIoU of R1 and R2",
+  "R1_best_val_miou": 0.583297568936275,
+  "R2_best_val_miou": 0.642816918677403
+}
