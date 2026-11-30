@@ -1,0 +1,38 @@
+{
+  "run": "R1",
+  "description": "Main: U-Net + ImageNet-pretrained ResNet-18 encoder, 240x320, plain CE",
+  "seed": 42,
+  "data": {
+    "root": "data/SegNet-Tutorial/CamVid",
+    "size": [
+      240,
+      320
+    ],
+    "augment": true,
+    "scale_max": 1.25,
+    "jitter": 0.2,
+    "batch_size": 8,
+    "num_workers": 0
+  },
+  "loss": {
+    "type": "ce"
+  },
+  "optim": {
+    "name": "adamw",
+    "lr": 0.001,
+    "lr_encoder": 0.0001,
+    "weight_decay": 0.0001
+  },
+  "sched": {
+    "name": "cosine_per_epoch",
+    "eta_min_ratio": 0.01
+  },
+  "epochs": 18,
+  "patience": 5,
+  "amp": false,
+  "model": {
+    "arch": "smp_unet",
+    "encoder": "resnet18",
+    "encoder_weights": "imagenet"
+  }
+}

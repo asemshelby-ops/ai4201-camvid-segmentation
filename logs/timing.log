@@ -1,0 +1,8 @@
+R0 240x320: 40.82 +- 6.03 ms  (24.5 FPS)
+R1 240x320: 71.47 +- 9.16 ms  (14.0 FPS)
+R2 240x320: 66.07 +- 8.14 ms  (15.1 FPS)
+R3 180x240: 41.62 +- 6.12 ms  (24.0 FPS)
+R4 240x320: 72.19 +- 10.75 ms  (13.9 FPS)
+R4 180x240: 40.58 +- 5.05 ms  (24.6 FPS)
+R4 360x480: 129.99 +- 15.55 ms  (7.7 FPS)
+saved results/timing_all.csv and results/resolution_vs_time.csv

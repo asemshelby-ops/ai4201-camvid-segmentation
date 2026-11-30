@@ -1,0 +1,140 @@
+{
+ "data_commit": "bb68b64e72cb004b3ed927fee0f5624dd8097498",
+ "smp_version": "0.6.0",
+ "hypotheses": {
+  "R0": "With only 367 training images and a short CPU schedule, a from-scratch U-Net learns the large classes (Sky, Road, Building, Tree) but has near-zero IoU on thin/rare classes (Pole, SignSymbol, Pedestrian, Bicyclist); val mIoU clearly below the pretrained model.",
+  "R1": "ImageNet features give a much higher val mIoU than R0 in the same number of epochs, with the largest gains on object classes (Car, Pedestrian, Bicyclist, SignSymbol) that the scratch model cannot learn from 367 images.",
+  "R2": "Up-weighting rare classes raises IoU/recall on Pole, SignSymbol, Pedestrian and Bicyclist; the price is lower precision on neighbouring classes, so pixel accuracy should drop slightly; net mIoU effect uncertain.",
+  "R3": "Inference is faster (roughly in proportion to pixel count) but mIoU is lower; thin/small classes (Pole, SignSymbol, Pedestrian, Bicyclist) lose the most IoU, large classes (Sky, Road, Building) lose little.",
+  "R4": "With only 367 training images, removing augmentation lowers val mIoU and widens the train/val loss gap (more overfitting)."
+ },
+ "changed": {
+  "R0": "Reference run: small U-Net from scratch (1.94M params), 240x320, plain CE, lr 1e-3, augmentation on (`configs/R0.json`).",
+  "R1": "vs R0: the model only - U-Net with ImageNet-pretrained ResNet-18 encoder (encoder lr 1e-4, decoder/head lr 1e-3); data, loss, schedule, epochs identical (`configs/R1.json`).",
+  "R2": "vs R1: the loss only - CE with median-frequency class weights from the train split (`configs/R2.json`, `results/class_weights.json`).",
+  "R3": "vs its parent (the better of R1/R2 by val mIoU): input resolution only, 180x240 instead of 240x320 (`configs/R3.json`).",
+  "R4": "vs its parent: train-time augmentation switched off only (`configs/R4.json`)."
+ },
+ "verdict": {
+  "R0": "Hypothesis confirmed: the large classes are learned, while Pole, SignSymbol, Pedestrian and Bicyclist (and also Fence) have zero val IoU.",
+  "R1": "Hypothesis confirmed for mIoU and for SignSymbol, Fence, Pedestrian and Car; not confirmed for Bicyclist and Pole, which stay near zero with plain CE.",
+  "R2": "Hypothesis mostly confirmed: recall rises on all four rare classes and IoU rises on Pole, Pedestrian and Bicyclist, but SignSymbol IoU falls (more false positives) and pixel accuracy drops; unexpectedly Car IoU rises strongly, and val mIoU is clearly higher than R1.",
+  "R3": "Hypothesis partly confirmed: inference is faster and mIoU is lower; Pole loses about a third of its IoU, but the largest absolute loss is Car (not a thin class) and Pedestrian IoU is higher at the lower resolution.",
+  "R4": "Hypothesis not confirmed for mIoU (no-augmentation is marginally higher, a difference too small to separate from seed noise with one run each); confirmed for overfitting signs: lower train loss and clearly higher weighted validation loss without augmentation. Note: R2's train loss is measured on augmented images, so the train-loss comparison is not like-for-like."
+ },
+ "conclusion": {
+  "R0": "A from-scratch small U-Net is a weak baseline: it segments the dominant classes but misses every thin or rare class.",
+  "R1": "ImageNet pretraining of the encoder is the single largest improvement over the baseline on validation.",
+  "R2": "Median-frequency class weighting is the most useful improvement tried: it trades some pixel accuracy and Building/Pavement/SignSymbol IoU for large gains on Bicyclist, Car and Pole and a higher mIoU.",
+  "R3": "Lowering the resolution to 180x240 cuts CPU inference time by more than a third at the cost of a few points of mIoU.",
+  "R4": "With an 18-epoch CPU schedule, switching augmentation off does not hurt validation mIoU (near-tie with R2), but it increases the train/validation gap; R4 has the highest val mIoU and was therefore selected as the final model by the pre-set rule."
+ },
+ "selection": "R4 has the highest validation mIoU of all runs, so it is the final model by the pre-set rule; R2 (identical except that augmentation is on) is within a few thousandths and is an equally defensible choice - see DECISIONS.md D23. Only R4 and the baseline R0 were evaluated on the test set.",
+ "visual": [
+  "Worst #1 (Seq05VD_f02610, junction with a traffic light): the ground-truth mask does not match the image in the upper-left part (mask shows Sky/Tree/SignSymbol where the image shows a building facade, and the Pavement regions have straight block-shaped edges); the prediction follows the image (Building on the left), so a large share of the counted errors in this image come from the image/label mismatch, not only from the model.",
+  "Worst #2 (Seq05VD_f03570): a long painted (graffiti) wall labelled Building is broken up into patches of SignSymbol, Pole, Car and Pedestrian; the Fence on the right is predicted as Building; the wide Pavement area at the bottom-left is predicted as Road.",
+  "Worst #3 (Seq05VD_f03450, bridge with railings): the railings (Fence) are predicted as Building/Pavement on the right side and only partly as Fence on the left; the left Pavement is predicted as Road; the cyclist is predicted as Pedestrian instead of Bicyclist.",
+  "Worst #4 (0001TP_009990): very dark, low-light frame; the pedestrian-with-bicycle region is fragmented into Bicyclist, Car, Pedestrian and Fence patches, a Tree region in front of the building is predicted as Building, and several spurious Pole segments appear.",
+  "Three of the four worst images come from the Seq05VD sequence and show wide Pavement or Fence areas; the fourth is the darkest scene type (0001TP dusk sequence).",
+  "In the four best images the error maps are mostly thin red outlines along class boundaries (car outlines, tree/sky edges, road/pavement edge) plus small blobs: errors concentrate at boundaries and on small or distant objects near the vanishing point.",
+  "Poles are predicted visibly thicker than in the ground truth, and small spurious SignSymbol and Pole blobs appear on building facades (over-prediction of the up-weighted rare classes).",
+  "Even the best images have a noticeable share of wrong labelled pixels (see the percentages above); no test image is segmented almost perfectly.",
+  "Large regions of Sky, Road and Building are consistently correct in all eight images; void regions (black) are excluded from the error maps."
+ ],
+ "weighting": [
+  "Weighting raised recall on all four rare classes; IoU rose on Pole, Pedestrian and Bicyclist but fell on SignSymbol, i.e. the extra SignSymbol predictions are largely false positives.",
+  "Plain-CE R1 essentially never segments Bicyclist correctly on validation (IoU near zero); with weighting it becomes a mid-range class. Bicyclist pixels are far more frequent in the validation split than in train or test, so this class has an unusually large influence on validation mIoU.",
+  "Cost of weighting: lower IoU and recall on Building and lower IoU on Road, Pavement, Fence and SignSymbol, and lower global pixel accuracy.",
+  "The same cost is visible on the TEST set: the weighted final model has a much higher mIoU than the baseline but a slightly lower pixel accuracy than the unweighted baseline."
+ ],
+ "resolution": [
+  "The resolution effect is not limited to thin classes: Car has the largest absolute IoU loss, followed by Pole, Fence and Building; relative to its starting IoU, Pole loses the most.",
+  "Pedestrian IoU is higher at the lower resolution in this single-seed comparison, so the 'small objects always suffer most' hypothesis is only partly supported.",
+  "Input-resolution and native-resolution differences agree closely, so the conclusion does not depend on which ground-truth resolution is used."
+ ],
+ "tbd": [
+  "**mIoU of a model trained at 360x480: TBD** (no model was trained at the native resolution on CPU). Rerun: `notebooks/AI4201_Project16_Colab.ipynb` on a Colab T4 (final configuration at 360x480, mixed precision, up to 60 epochs, early-stopping patience 10); it writes its own val/test metrics, confusion matrix, qualitative figures and resolution-vs-time table.",
+  "**GPU (T4) inference times: TBD.** All times here are CPU times; the notebook's section 5 measures the same three resolutions on the GPU.",
+  "**Converged training: TBD.** Every CPU run reached its best validation mIoU in the last epochs of an 18-epoch schedule and none triggered early stopping, so all models are budget-limited. Recommended: rerun R0-R4 on Colab with `\"epochs\": 60` and `\"amp\": true` in each config (`python src/train.py --config configs/R<k>.json`), then repeat the evaluation commands in README.md.",
+  "**Seed variance: TBD.** One seed (42) per run. Recommended: repeat at least R2 and R4 with seeds 43 and 44 (change `\"seed\"` and `\"run\"` in the config) before claiming that augmentation off is better or worse; their validation gap here is a few thousandths.",
+  "**Final-model choice R4 vs R2:** decided by the pre-set rule (best val mIoU). If the Colab rerun with longer training shows the augmented configuration (R2) ahead, use it as the final model and say so in the report. R2 was not evaluated on the test set here.",
+  "**The notebook has not been executed on a GPU.** It was executed end-to-end on CPU with `SMOKE_TEST=True` (`logs/notebook_smoke.txt`); the CUDA / mixed-precision branch of `src/train.py` is therefore untested in this environment.",
+  "**Test-set mIoU for R1, R2, R3: not measured on purpose** (test set reserved for the final model and the baseline). They can be produced with `python src/evaluate.py --final R2 --baseline R0` style calls if the course allows reporting them; note this overwrites `results/test_metrics.json`.",
+  "**Label quality:** at least one test image (Seq05VD_f02610) shows a visible image/label mismatch; this was observed, not systematically audited (TBD).",
+  "Report and slides are NOT written (out of scope for this session)."
+ ],
+ "files": [
+  [
+   "results/test_metrics.json",
+   "TEST metrics of final R4 and baseline R0: mIoU, pixel accuracy, mean recall, per-class IoU and recall, confusion matrices, plus native-360x480 variants"
+  ],
+  [
+   "results/test_per_class_iou.csv",
+   "per-class TEST IoU / recall, final vs baseline, and the IoU gain"
+  ],
+  [
+   "results/test_confusion_row_normalized.csv",
+   "row-normalised TEST confusion matrix of the final model (%)"
+  ],
+  [
+   "results/test_per_image_R4.csv, results/test_per_image_R0.csv",
+   "per-image TEST mIoU and pixel accuracy"
+  ],
+  [
+   "results/qualitative_selection.csv",
+   "the 4 best / 4 worst TEST images shown in the qualitative figures"
+  ],
+  [
+   "results/experiments_table.csv",
+   "one row per run: params, resolution, epochs, train time, val mIoU, test mIoU (final + baseline), inference ms"
+  ],
+  [
+   "results/resolution_vs_time.csv",
+   "final model at 180x240 / 240x320 / 360x480: ms, std, FPS, device, mIoU columns"
+  ],
+  [
+   "results/timing_all.csv",
+   "every timing measurement (each run at its own resolution + final model at 3 resolutions)"
+  ],
+  [
+   "results/val_per_class_all_runs.csv, results/val_per_class_deltas.csv",
+   "per-class validation IoU / recall of all runs and pairwise differences"
+  ],
+  [
+   "results/top_confusions.csv, results/error_summary.json",
+   "largest off-diagonal confusions, worst classes, headline deltas"
+  ],
+  [
+   "results/class_stats.csv, results/class_weights.json",
+   "pixel counts / percentages per class and split; median-frequency weights"
+  ],
+  [
+   "results/model_info.json",
+   "parameter counts and pretrained-weight source"
+  ],
+  [
+   "results/parent_selection.json",
+   "which of R1/R2 became the parent of R3/R4"
+  ],
+  [
+   "results/<run>/config.json, summary.json, val_metrics.json",
+   "exact config, training summary and validation metrics of each run (R0-R4); results/R4/val_metrics_at_180x240.json and _at_360x480.json = final weights at other input sizes"
+  ],
+  [
+   "logs/<run>_epochs.csv",
+   "per-epoch train loss, val loss, val mIoU, val pixel accuracy, epoch seconds, cumulative seconds, lr, unweighted val CE"
+  ],
+  [
+   "logs/time_log.csv",
+   "training-budget ledger"
+  ],
+  [
+   "logs/environment.txt, data_check.txt, metric_test.txt, smoke_tests.txt, eval_recheck.txt, notebook_smoke.txt, budget_guard.txt, consistency_check.txt",
+   "environment, dataset verification, metric unit test, smoke tests, fresh-process test re-evaluation, notebook smoke run, R4 budget decision, hand-off number check"
+  ],
+  [
+   "checkpoints/R4/best.pt",
+   "best checkpoint of the final model (included in the zip); checkpoints/R0/best.pt = baseline"
+  ]
+ ]
+}

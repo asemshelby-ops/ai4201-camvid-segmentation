@@ -1,0 +1,7 @@
+R0 val size=[240, 320]: mIoU=0.4228 acc=0.8780 native mIoU=0.4230
+R1 val size=[240, 320]: mIoU=0.5833 acc=0.9211 native mIoU=0.5832
+R2 val size=[240, 320]: mIoU=0.6428 acc=0.8976 native mIoU=0.6431
+R3 val size=[180, 240]: mIoU=0.6178 acc=0.8847 native mIoU=0.6187
+R4 val size=[240, 320]: mIoU=0.6455 acc=0.9024 native mIoU=0.6459
+R4 val size=[180, 240]: mIoU=0.6148 acc=0.8861 native mIoU=0.6170
+R4 val size=[360, 480]: mIoU=0.6475 acc=0.9001 native mIoU=0.6475

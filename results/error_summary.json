@@ -1,0 +1,136 @@
+{
+  "final_run": "R4",
+  "baseline_run": "R0",
+  "test_worst3_classes_by_iou": [
+    {
+      "class": "Pole",
+      "iou": 0.1746355578170635,
+      "recall": 0.5189388
+    },
+    {
+      "class": "SignSymbol",
+      "iou": 0.2430917379455068,
+      "recall": 0.5981347677304867
+    },
+    {
+      "class": "Fence",
+      "iou": 0.249247370913151,
+      "recall": 0.40222716
+    }
+  ],
+  "test_best3_classes_by_iou": [
+    {
+      "class": "Sky",
+      "iou": 0.9042117325119674
+    },
+    {
+      "class": "Road",
+      "iou": 0.8960532455498177
+    },
+    {
+      "class": "Car",
+      "iou": 0.7464106611410232
+    }
+  ],
+  "test_top5_confusions_row_normalized": [
+    {
+      "gt_class": "Fence",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 32.52614251147346,
+      "pixels": 68959
+    },
+    {
+      "gt_class": "Bicyclist",
+      "predicted_as": "Pedestrian",
+      "pct_of_gt_pixels": 27.649524709216507,
+      "pixels": 9366
+    },
+    {
+      "gt_class": "SignSymbol",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 24.9080928082968,
+      "pixels": 45056
+    },
+    {
+      "gt_class": "Pole",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 18.756902542031444,
+      "pixels": 39572
+    },
+    {
+      "gt_class": "Pavement",
+      "predicted_as": "Road",
+      "pct_of_gt_pixels": 12.118995602247297,
+      "pixels": 200975
+    }
+  ],
+  "test_top5_confusions_by_pixel_count": [
+    {
+      "gt_class": "Building",
+      "predicted_as": "Pole",
+      "pct_of_gt_pixels": 5.65737987396501,
+      "pixels": 249098
+    },
+    {
+      "gt_class": "Road",
+      "predicted_as": "Pavement",
+      "pct_of_gt_pixels": 4.851472608411843,
+      "pixels": 224082
+    },
+    {
+      "gt_class": "Building",
+      "predicted_as": "SignSymbol",
+      "pct_of_gt_pixels": 4.916418411455844,
+      "pixels": 216473
+    },
+    {
+      "gt_class": "Building",
+      "predicted_as": "Tree",
+      "pct_of_gt_pixels": 4.568387960835445,
+      "pixels": 201149
+    },
+    {
+      "gt_class": "Pavement",
+      "predicted_as": "Road",
+      "pct_of_gt_pixels": 12.118995602247297,
+      "pixels": 200975
+    }
+  ],
+  "val_pair_deltas_miou": {
+    "R1_minus_R0": 0.16046816061121566,
+    "R2_minus_R1": 0.059519349741127936,
+    "R3_minus_R2": -0.02500193632415093,
+    "R3_minus_R1": 0.034517413416977005,
+    "R4_minus_R2": 0.0026772574030868856,
+    "R4_minus_R0": 0.22266476775543048
+  },
+  "val_pair_deltas_pixel_acc": {
+    "R1_minus_R0": 0.04308712170892137,
+    "R2_minus_R1": -0.023545514543018453,
+    "R3_minus_R2": -0.012913192112103844,
+    "R3_minus_R1": -0.0364587066551223,
+    "R4_minus_R2": 0.004801987054452561,
+    "R4_minus_R0": 0.02434359422035548
+  },
+  "val_pair_deltas_miou_native": {
+    "R1_minus_R0": 0.16020050493010818,
+    "R2_minus_R1": 0.05987626294018966,
+    "R3_minus_R2": -0.02435769125626952,
+    "R3_minus_R1": 0.03551857168392014,
+    "R4_minus_R2": 0.002849543099707086,
+    "R4_minus_R0": 0.22292631097000493
+  },
+  "test_final_minus_baseline": {
+    "miou": 0.13716092338347735,
+    "pixel_acc": -0.0061289973367116835,
+    "mean_recall": 0.24597704535804493,
+    "miou_native_360x480": 0.1377812,
+    "pixel_acc_native_360x480": -0.005918125452410106
+  },
+  "test_minus_val_miou": {
+    "R4": -0.10274521413889492,
+    "R0": -0.017241369766941794
+  },
+  "train_pct_labelled_pixels_three_largest_classes(Road,Building,Sky)": 74.71192355139709,
+  "train_pct_labelled_pixels_four_rarest_classes(Pole,SignSymbol,Pedestrian,Bicyclist)": 3.2136663065664886
+}

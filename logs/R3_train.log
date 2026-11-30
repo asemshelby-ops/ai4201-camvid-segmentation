@@ -1,0 +1,24 @@
+[R3] device=cpu threads=4 amp=False params=14329659 weights=segmentation_models_pytorch encoder_weights='imagenet' epochs=18 train=367 val=101
+[R3] 2026-11-26T14:41:00Z ep 1/18 train_loss=1.7259 val_loss=1.3121 val_mIoU=0.3356 val_acc=0.6374 *best* 44s (cum 44s)
+[R3] invocation wall-clock 48s; budget used so far 4473s
+[R3] resumed from /home/user/checkpoints/R3/last.pt at epoch 1
+[R3] device=cpu threads=4 amp=False params=14329659 weights=segmentation_models_pytorch encoder_weights='imagenet' epochs=18 train=367 val=101
+[R3] 2026-11-26T14:41:50Z ep 2/18 train_loss=1.1065 val_loss=0.9462 val_mIoU=0.4902 val_acc=0.7940 *best* 44s (cum 88s)
+[R3] 2026-11-26T14:42:36Z ep 3/18 train_loss=0.8909 val_loss=0.8554 val_mIoU=0.4503 val_acc=0.7291 45s (cum 133s)
+[R3] 2026-11-26T14:43:19Z ep 4/18 train_loss=0.8033 val_loss=0.6033 val_mIoU=0.5442 val_acc=0.8374 *best* 43s (cum 175s)
+[R3] 2026-11-26T14:44:03Z ep 5/18 train_loss=0.7001 val_loss=0.6016 val_mIoU=0.5454 val_acc=0.8301 *best* 44s (cum 220s)
+[R3] 2026-11-26T14:44:49Z ep 6/18 train_loss=0.6696 val_loss=0.6064 val_mIoU=0.5205 val_acc=0.7958 45s (cum 264s)
+[R3] 2026-11-26T14:45:37Z ep 7/18 train_loss=0.6175 val_loss=0.5062 val_mIoU=0.5441 val_acc=0.8171 48s (cum 312s)
+[R3] 2026-11-26T14:46:23Z ep 8/18 train_loss=0.5760 val_loss=0.4555 val_mIoU=0.5636 val_acc=0.8536 *best* 46s (cum 358s)
+[R3] 2026-11-26T14:47:09Z ep 9/18 train_loss=0.5397 val_loss=0.4879 val_mIoU=0.5657 val_acc=0.8435 *best* 45s (cum 404s)
+[R3] 2026-11-26T14:47:55Z ep 10/18 train_loss=0.5066 val_loss=0.4088 val_mIoU=0.5874 val_acc=0.8574 *best* 46s (cum 449s)
+[R3] 2026-11-26T14:48:43Z ep 11/18 train_loss=0.4821 val_loss=0.4051 val_mIoU=0.5742 val_acc=0.8497 47s (cum 497s)
+[R3] 2026-11-26T14:49:32Z ep 12/18 train_loss=0.4604 val_loss=0.3997 val_mIoU=0.6104 val_acc=0.8789 *best* 48s (cum 545s)
+[R3] 2026-11-26T14:50:19Z ep 13/18 train_loss=0.4451 val_loss=0.4030 val_mIoU=0.6022 val_acc=0.8762 47s (cum 592s)
+[R3] 2026-11-26T14:51:08Z ep 14/18 train_loss=0.4270 val_loss=0.4060 val_mIoU=0.6162 val_acc=0.8861 *best* 48s (cum 640s)
+[R3] 2026-11-26T14:51:54Z ep 15/18 train_loss=0.4162 val_loss=0.4083 val_mIoU=0.6178 val_acc=0.8847 *best* 46s (cum 686s)
+[R3] 2026-11-26T14:52:39Z ep 16/18 train_loss=0.4105 val_loss=0.4033 val_mIoU=0.6116 val_acc=0.8799 45s (cum 730s)
+[R3] 2026-11-26T14:53:25Z ep 17/18 train_loss=0.3957 val_loss=0.3957 val_mIoU=0.6174 val_acc=0.8828 46s (cum 776s)
+[R3] 2026-11-26T14:54:12Z ep 18/18 train_loss=0.4016 val_loss=0.4020 val_mIoU=0.6162 val_acc=0.8810 46s (cum 822s)
+[R3] invocation wall-clock 790s; budget used so far 5263s
+saved /home/user/figures/R3_curves.png

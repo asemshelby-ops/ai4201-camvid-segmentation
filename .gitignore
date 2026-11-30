@@ -1,0 +1,11 @@
+﻿# Raw data and caches
+data/
+SegNet-Tutorial/
+CamVid/
+__pycache__/
+.ipynb_checkpoints/
+*.zip
+# Model weights live in the GitHub Release, not in git
+checkpoints/
+*.pt
+*.pth

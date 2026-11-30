@@ -1,0 +1,37 @@
+{
+  "run": "R3",
+  "description": "Improvement 2 (input resolution): R2 configuration (class-weighted CE) at 180x240",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "amp": false,
+  "resolution_hw": [
+    180,
+    240
+  ],
+  "batch_size": 8,
+  "params_total": 14329659,
+  "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+  "epochs_planned": 18,
+  "epochs_run": 18,
+  "finished": true,
+  "stopped_early": false,
+  "best_epoch": 15,
+  "best_val_miou": 0.617814982353252,
+  "best_val_pixel_acc": 0.8846756760600851,
+  "best_val_per_class_iou": {
+    "Sky": 0.9402154245953199,
+    "Building": 0.7510388155002242,
+    "Pole": 0.10454304302906765,
+    "Road": 0.9225488917144595,
+    "Pavement": 0.7732836637534354,
+    "Tree": 0.8721774193548387,
+    "SignSymbol": 0.256590084643289,
+    "Fence": 0.5184951075826149,
+    "Car": 0.6883163,
+    "Pedestrian": 0.36935033,
+    "Bicyclist": 0.5994118076624334
+  },
+  "train_seconds_total": 822.09,
+  "mean_epoch_seconds": 45.67166666666666,
+  "updated_utc": "2026-11-26T14:54:12Z"
+}

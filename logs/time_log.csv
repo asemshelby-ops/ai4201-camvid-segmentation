@@ -1,0 +1,13 @@
+timestamp_utc,item,category,seconds,cumulative_seconds,budget_seconds,remaining_seconds,note
+2026-11-26T13:27:36Z,smoke_tests,smoke,152.4,152.4,8100,7947.6,"2-step + 50-step overfit tests, both models"
+2026-11-26T13:29:16Z,R0,probe,73.8,226.2,8100,7873.8,epochs 1-1 (process wall-clock incl. data loading)
+2026-11-26T13:30:55Z,R1,probe,96.0,322.2,8100,7777.8,epochs 1-1 (process wall-clock incl. data loading)
+2026-11-26T13:49:10Z,R0,run,1057.4,1379.6,8100,6720.4,epochs 2-18 (process wall-clock incl. data loading)
+2026-11-26T14:13:48Z,R1,run,1475.1,2854.7,8100,5245.3,epochs 2-18 (process wall-clock incl. data loading)
+2026-11-26T14:15:23Z,R2,probe,92.6,2947.3,8100,5152.7,epochs 1-1 (process wall-clock incl. data loading)
+2026-11-26T14:40:03Z,R2,run,1477.2,4424.5,8100,3675.5,epochs 2-18 (process wall-clock incl. data loading)
+2026-11-26T14:41:00Z,R3,probe,48.4,4472.9,8100,3627.1,epochs 1-1 (process wall-clock incl. data loading)
+2026-11-26T14:54:12Z,R3,run,790.5,5263.4,8100,2836.6,epochs 2-18 (process wall-clock incl. data loading)
+2026-11-26T14:55:44Z,R4,probe,88.2,5351.6,8100,2748.4,epochs 1-1 (process wall-clock incl. data loading)
+2026-11-26T15:18:52Z,R4,run,1386.2,6737.8,8100,1362.2,epochs 2-18 (process wall-clock incl. data loading)
+2026-11-26T15:26:31Z,notebook_smoke,notebook,44.3,6782.1,8100,1317.9,"nbconvert execution of the Colab notebook with SMOKE_TEST=True (16 train / 8 val / 8 test images, 1 epoch at 360x480, CPU)"
