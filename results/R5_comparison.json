@@ -1,0 +1,196 @@
+{
+  "r5_vs_r4_val": {
+    "miou": 0.07994845890085689,
+    "pixel_acc": 0.031102655815775204,
+    "mean_recall": 0.022584397170465453,
+    "miou_native_360x480": 0.07951272605338999,
+    "per_class_iou": {
+      "Sky": 0.004353972443325027,
+      "Building": 0.08140962255469275,
+      "Pole": 0.06270294888119347,
+      "Road": 0.005703985660536093,
+      "Pavement": 0.011935415978764463,
+      "Tree": 0.016393195191845122,
+      "SignSymbol": 0.16509248296325796,
+      "Fence": 0.1065873236899626,
+      "Car": 0.08333631553939747,
+      "Pedestrian": 0.20081746700001368,
+      "Bicyclist": 0.1411003180064354
+    }
+  },
+  "r5_vs_r4_test": {
+    "miou": 0.09250540862838708,
+    "pixel_acc": 0.044114566080977746,
+    "mean_recall": 0.056477770349077416,
+    "miou_native_360x480": 0.09198868679481953,
+    "pixel_acc_native_360x480": 0.04371660571858005,
+    "per_class_iou": {
+      "Sky": 0.010736105784078909,
+      "Building": 0.09136905220598435,
+      "Pole": 0.10880776184312732,
+      "Road": 0.026735127611406173,
+      "Pavement": 0.08218441687905564,
+      "Tree": 0.0445731599553878,
+      "SignSymbol": 0.14974104398007407,
+      "Fence": 0.1246475415138715,
+      "Car": 0.039650444599521384,
+      "Pedestrian": 0.17267136249943527,
+      "Bicyclist": 0.16644347804031412
+    },
+    "per_class_recall": {
+      "Sky": 0.009573158178394214,
+      "Building": 0.09131597695031368,
+      "Pole": -0.001595993083184255,
+      "Road": 0.002067702904337665,
+      "Pavement": 0.09892738266501577,
+      "Tree": 0.05013415433190194,
+      "SignSymbol": 0.026482803811917366,
+      "Fence": 0.08668619455231474,
+      "Car": 0.03137905917391237,
+      "Pedestrian": 0.004520401233158888,
+      "Bicyclist": 0.22176463312176986
+    }
+  },
+  "r5_vs_r0_test": {
+    "miou": 0.22966633201186443,
+    "pixel_acc": 0.03798556874426606,
+    "mean_recall": 0.30245481570712235,
+    "miou_native_360x480": 0.22943730892460074,
+    "pixel_acc_native_360x480": 0.03779848026616994,
+    "per_class_iou": {
+      "Sky": 0.00389235358708917,
+      "Building": 0.05767517304694747,
+      "Pole": 0.2834433196601908,
+      "Road": 0.037905926266677326,
+      "Pavement": 0.1283690286815603,
+      "Tree": 0.0765574151208438,
+      "SignSymbol": 0.39283278192558085,
+      "Fence": 0.3738949124270225,
+      "Car": 0.1834599239514868,
+      "Pedestrian": 0.4874275518045299,
+      "Bicyclist": 0.50087126565858
+    }
+  },
+  "r5_test_minus_val_miou": -0.09018826441136474,
+  "r5_test_worst3_classes": [
+    {
+      "class": "Pole",
+      "iou": 0.2834433196601908,
+      "recall": 0.5173424492767386
+    },
+    {
+      "class": "Fence",
+      "iou": 0.3738949124270225,
+      "recall": 0.4889106074365519
+    },
+    {
+      "class": "SignSymbol",
+      "iou": 0.39283278192558085,
+      "recall": 0.624617571542404
+    }
+  ],
+  "r5_test_best3_classes": [
+    {
+      "class": "Road",
+      "iou": 0.9227883731612239,
+      "recall": 0.9433404669828032
+    },
+    {
+      "class": "Sky",
+      "iou": 0.9149478382960463,
+      "recall": 0.9470828187295499
+    },
+    {
+      "class": "Building",
+      "iou": 0.8005783948656969,
+      "recall": 0.8669714695017489
+    }
+  ],
+  "r5_test_top5_confusions_row_normalized": [
+    {
+      "gt_class": "Fence",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 33.152827034838,
+      "pixels": 158075
+    },
+    {
+      "gt_class": "SignSymbol",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 23.52955643217613,
+      "pixels": 95674
+    },
+    {
+      "gt_class": "Pole",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 23.012270650671564,
+      "pixels": 109054
+    },
+    {
+      "gt_class": "Pole",
+      "predicted_as": "Tree",
+      "pct_of_gt_pixels": 11.508245497420315,
+      "pixels": 54537
+    },
+    {
+      "gt_class": "Bicyclist",
+      "predicted_as": "Pedestrian",
+      "pct_of_gt_pixels": 9.628706376279192,
+      "pixels": 7339
+    }
+  ],
+  "r5_test_top5_confusions_by_pixel_count": [
+    {
+      "gt_class": "Road",
+      "predicted_as": "Pavement",
+      "pct_of_gt_pixels": 4.967672412756031,
+      "pixels": 516174
+    },
+    {
+      "gt_class": "Building",
+      "predicted_as": "Tree",
+      "pct_of_gt_pixels": 4.236926970468162,
+      "pixels": 419741
+    },
+    {
+      "gt_class": "Sky",
+      "predicted_as": "Tree",
+      "pct_of_gt_pixels": 3.832741811869104,
+      "pixels": 263347
+    },
+    {
+      "gt_class": "Tree",
+      "predicted_as": "Building",
+      "pct_of_gt_pixels": 5.589579983645615,
+      "pixels": 253258
+    },
+    {
+      "gt_class": "Building",
+      "predicted_as": "Pole",
+      "pct_of_gt_pixels": 2.353308840897281,
+      "pixels": 233136
+    }
+  ],
+  "r5_speedups": {
+    "180x240": {
+      "cpu_ms": 40.58167565997792,
+      "gpu_fp32_ms": 4.947369970004729,
+      "gpu_fp16_ms": 5.328890760008562,
+      "speedup_fp32": 8.202676554617792,
+      "speedup_fp16": 7.6154076875677434
+    },
+    "240x320": {
+      "cpu_ms": 72.19230623995827,
+      "gpu_fp32_ms": 6.028052760000264,
+      "gpu_fp16_ms": 5.53371979999838,
+      "speedup_fp32": 11.976057462369507,
+      "speedup_fp16": 13.045891163477306
+    },
+    "360x480": {
+      "cpu_ms": 129.99017298996478,
+      "gpu_fp32_ms": 10.68922309999607,
+      "gpu_fp16_ms": 7.119320640003934,
+      "speedup_fp32": 12.160862559788145,
+      "speedup_fp16": 18.258788943925545
+    }
+  }
+}

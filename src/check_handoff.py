@@ -59,7 +59,10 @@ def build_pool():
         with open(p) as f:
             for row in csv.reader(f):
                 walk(row, pool)
-    for p in glob.glob(os.path.join(ROOT, "logs", "*.txt")) + [os.path.join(ROOT, "requirements.txt")]:
+    for p in glob.glob(os.path.join(ROOT, "logs", "*.txt")) + \
+            glob.glob(os.path.join(ROOT, "results", "*.txt")) + [os.path.join(ROOT, "requirements.txt")]:
+        if os.path.basename(p) == "consistency_check.txt":
+            continue
         walk(open(p).read(), pool)
     return pool
 
@@ -123,6 +126,41 @@ def key_facts():
     facts.append(("total budget seconds (sum of ledger rows)", f"{tl['seconds'].sum():.0f} s"))
     info = json.load(open(os.path.join(ROOT, "results", "model_info.json")))
     facts += [(f"params {k}", f"{v['params_total']:,}") for k, v in info.items()]
+    # Independent recomputation of GPU run R5 (if present in results/R5_*)
+    r5_val_p = os.path.join(ROOT, "results", "R5_val_metrics.json")
+    r5_test_p = os.path.join(ROOT, "results", "R5_test_metrics.json")
+    r5_ep_p = os.path.join(ROOT, "results", "R5_epochs.csv")
+    r5_gpu_p = os.path.join(ROOT, "results", "R5_gpu_timing.csv")
+    if all(os.path.exists(p) for p in [r5_val_p, r5_test_p, r5_ep_p, r5_gpu_p]):
+        e5 = pd.read_csv(r5_ep_p)
+        v5 = json.load(open(r5_val_p))
+        m5v = metrics_from_confusion(np.array(v5["confusion_matrix"]))
+        assert abs(m5v["miou"] - e5["val_miou"].max()) < 1e-12, "R5: best-checkpoint val mIoU != max of epoch log"
+        facts += [
+            ("R5 val mIoU (recomputed from confusion matrix = max of epoch log)", f"{m5v['miou']:.4f}"),
+            ("R5 val pixel acc", f"{m5v['pixel_acc']:.4f}"),
+            ("R5 train seconds (sum of epoch seconds)", f"{e5['epoch_seconds'].sum():.0f}"),
+            ("R5 epochs run", f"| {len(e5)} |"),
+            ("R5 best epoch", f"{int(e5.loc[e5['val_miou'].idxmax(), 'epoch'])}"),
+        ]
+        facts += [(f"R5 val IoU {c}", f"{x:.4f}") for c, x in zip(CLASSES, m5v["per_class_iou"])]
+        t5 = json.load(open(r5_test_p))
+        m5t = metrics_from_confusion(np.array(t5["confusion_matrix"]))
+        facts += [
+            ("R5 test mIoU", f"{m5t['miou']:.4f}"),
+            ("R5 test pixel acc", f"{m5t['pixel_acc']:.4f}"),
+            ("R5 test mean recall", f"{m5t['mean_recall']:.4f}"),
+        ]
+        facts += [(f"R5 test IoU {c}", f"{x:.4f}") for c, x in zip(CLASSES, m5t["per_class_iou"])]
+        facts += [(f"R5 test recall {c}", f"{x:.4f}") for c, x in zip(CLASSES, m5t["per_class_recall"])]
+        gt = pd.read_csv(r5_gpu_p)
+        for _, row in gt.iterrows():
+            facts += [
+                (f"R5 GPU FP32 ms {row['resolution']}", f"{row['mean_ms']:.1f} +- {row['std_ms']:.1f}"),
+                (f"R5 GPU FP32 FPS {row['resolution']}", f"{1000 / row['mean_ms']:.1f}"),
+                (f"R5 GPU FP16 ms {row['resolution']}", f"{row['fp16_mean_ms']:.1f} +- {row['fp16_std_ms']:.1f}"),
+                (f"R5 GPU FP16 FPS {row['resolution']}", f"{1000 / row['fp16_mean_ms']:.1f}"),
+            ]
     return facts
 
 

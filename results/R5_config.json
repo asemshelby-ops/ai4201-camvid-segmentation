@@ -1,0 +1,39 @@
+{
+  "run": "R5",
+  "description": "GPU native-resolution run (R4 settings: ResNet-18 U-Net, class-weighted CE, augmentation off) at 360x480 with AMP mixed precision",
+  "seed": 42,
+  "data": {
+    "root": "data/SegNet-Tutorial/CamVid",
+    "size": [
+      360,
+      480
+    ],
+    "augment": false,
+    "scale_max": 1.25,
+    "jitter": 0.2,
+    "batch_size": 8,
+    "num_workers": 2
+  },
+  "loss": {
+    "type": "weighted_ce",
+    "weights_file": "results/class_weights.json"
+  },
+  "optim": {
+    "name": "adamw",
+    "lr": 0.001,
+    "lr_encoder": 0.0001,
+    "weight_decay": 0.0001
+  },
+  "sched": {
+    "name": "cosine_per_epoch",
+    "eta_min_ratio": 0.01
+  },
+  "epochs": 60,
+  "patience": 5,
+  "amp": true,
+  "model": {
+    "arch": "smp_unet",
+    "encoder": "resnet18",
+    "encoder_weights": "imagenet"
+  }
+}

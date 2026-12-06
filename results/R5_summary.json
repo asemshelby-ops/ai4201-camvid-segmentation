@@ -1,0 +1,38 @@
+{
+  "run": "R5",
+  "description": "GPU native-resolution run (R4 settings: ResNet-18 U-Net, class-weighted CE, augmentation off) at 360x480 with AMP mixed precision",
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "cpu_threads": 2,
+  "amp": true,
+  "resolution_hw": [
+    360,
+    480
+  ],
+  "batch_size": 8,
+  "params_total": 14329659,
+  "weights_source": "segmentation_models_pytorch encoder_weights='imagenet'",
+  "epochs_planned": 60,
+  "epochs_run": 28,
+  "finished": true,
+  "stopped_early": true,
+  "best_epoch": 23,
+  "best_val_miou": 0.7254426349813468,
+  "best_val_pixel_acc": 0.9334935110424167,
+  "best_val_per_class_iou": {
+    "Sky": 0.9392500876379763,
+    "Building": 0.8732963309902348,
+    "Pole": 0.16069633784046422,
+    "Road": 0.9490036523666957,
+    "Pavement": 0.8126473417709128,
+    "Tree": 0.9105874062780919,
+    "SignSymbol": 0.4630113750982919,
+    "Fence": 0.6874743658619713,
+    "Car": 0.8567654708611605,
+    "Pedestrian": 0.5450900805557977,
+    "Bicyclist": 0.782046535533216
+  },
+  "train_seconds_total": 293.69,
+  "mean_epoch_seconds": 10.488928571428573,
+  "updated_utc": "2026-12-06T20:55:37Z"
+}

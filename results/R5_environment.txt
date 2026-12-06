@@ -1,0 +1,10 @@
+run: R5
+timestamp_utc: 2026-12-06T20:49:49Z
+python: 3.13.16
+platform: Linux-6.6.159+-x86_64-with-glibc2.39
+cpu_cores: 2
+torch: 2.14.1+cu130
+cuda_available: True
+cuda_version: 13.0
+gpu_name: Tesla T4
+smp: 0.6.0

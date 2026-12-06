@@ -13,17 +13,14 @@ final report and presentation.
 **Every number below was produced by the code in `src/` and is stored in `results/` or `logs/` (file named next to
 each table). Numbers were not estimated. Anything not measured is marked TBD.**
 
-**Headline:** final model R4 test mIoU **0.5427** (pixel accuracy 0.8533) vs baseline R0
-test mIoU **0.4056** (pixel accuracy 0.8594); test set = 233 images, 240x320 input, CPU-trained.
+**Headline:**
+- **GPU native-resolution final model R5 (360x480, Tesla T4 GPU, AMP):** test mIoU **0.6353** (pixel accuracy **0.8974**, mean recall **0.7706**; val mIoU **0.7254**); **+0.0925** test mIoU over CPU final R4 and **+0.2297** over baseline R0.
+- **Controlled CPU experiments (240x320, 4 CPU cores, untouched):** final CPU model R4 test mIoU **0.5427** (pixel accuracy 0.8533) vs baseline R0 test mIoU **0.4056** (pixel accuracy 0.8594); test set = 233 images.
 
 ## 1. Environment and compute mode
-Source: `logs/environment.txt`, `requirements.txt`, `DECISIONS.md` (D1, D2).
-- Device: **CPU only** - Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 16.5 GB RAM, CUDA available: False. `torch.set_num_threads(4)`.
-- Python 3.13.18, torch 2.15.0+cpu; exact package versions in `requirements.txt`.
-- Compute mode: **CPU mode -> main resolution 240x320 (H x W)**, batch size 8, 18 epochs maximum per run.
-- Why: no GPU was available; the brief estimates 15-35 h on CPU at full settings, while the training budget here was
-  8100 s (2 h 15 min) for all runs together. Resolution, epochs and the number of runs were chosen from measured
-  1-epoch probes to fit that budget. **These are reduced settings; numbers are expected to improve with the Colab rerun in section 11.**
+Source: `logs/environment.txt`, `results/R5_environment.txt`, `requirements.txt`, `DECISIONS.md` (D1, D2, D29).
+- **Controlled CPU runs (R0-R4):** Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 16.5 GB RAM, CUDA available: False. `torch.set_num_threads(4)`. Python 3.13.18, torch 2.15.0+cpu; exact package versions in `requirements.txt`. Main resolution **240x320 (H x W)**, batch size 8, 18 epochs maximum per run (chosen from measured 1-epoch probes to fit the 8100 s = 2 h 15 min total training budget).
+- **GPU native-resolution run (R5):** Google Colab **Tesla T4** GPU (CUDA 13.0, CUDA available: True), 2 CPU cores, Python 3.13.16, torch 2.14.1+cu130, `segmentation_models_pytorch` 0.6.0. Full native **360x480 (H x W)** resolution, batch size 8, AMP mixed precision (`torch.autocast`), max 60 epochs with early stopping patience 5 on val mIoU (stopped at epoch 28, best epoch 23, 294 s = 4.9 min total).
 - Seed 42 everywhere (python, numpy, torch, DataLoader generator, worker_init_fn); single run per experiment.
 
 ## 2. Dataset
@@ -100,6 +97,9 @@ Epochs actually run and time per run (train time = sum of epoch times incl. per-
 | R2 | 240x320 | weighted_ce | True | 18 | 18 | no | 17 | 86.2 | 1551 | 25.8 |
 | R3 | 180x240 | weighted_ce | True | 18 | 18 | no | 15 | 45.7 | 822 | 13.7 |
 | R4 | 240x320 | weighted_ce | False | 18 | 18 | no | 17 | 81.0 | 1458 | 24.3 |
+| R5 | 360x480 | weighted_ce | False | 60 | 28 | yes | 23 | 10.5 | 294 | 4.9 |
+
+*(R0-R4 ran on 4 CPU cores; R5 ran separately on a Colab Tesla T4 GPU with AMP mixed precision and is not charged to the CPU budget ledger below.)*
 
 Computational-time log (budget ledger, `logs/time_log.csv`; every training process charged at full process wall-clock):
 
@@ -130,6 +130,7 @@ Source: `EXPERIMENTS.md`, `results/experiments_table.csv`, `results/val_per_clas
 | R2 | Improvement 1 (class imbalance): R1 + median-frequency class-weighted CE | 14,329,659 | 240x320 | 18 | 17 | 1551 (25.8 min) | 0.6428 | 0.8976 | - | 66.1 +- 8.1 |
 | R3 | Improvement 2 (input resolution): R2 configuration (class-weighted CE) at 180x240 | 14,329,659 | 180x240 | 18 | 15 | 822 (13.7 min) | 0.6178 | 0.8847 | - | 41.6 +- 6.1 |
 | R4 | Augmentation ablation: R2 configuration (class-weighted CE) with train augmentation off | 14,329,659 | 240x320 | 18 | 17 | 1458 (24.3 min) | 0.6455 | 0.9024 | 0.5427 | 72.2 +- 10.8 |
+| **R5** | **GPU native-resolution run (R4 settings) at 360x480, AMP, Tesla T4 GPU** | **14,329,659** | **360x480** | **28** | **23** | **294 (4.9 min)** | **0.7254** | **0.9335** | **0.6353** | **10.7 +- 0.1** |
 
 ### R0
 - **Hypothesis (written before the run):** With only 367 training images and a short CPU schedule, a from-scratch U-Net learns the large classes (Sky, Road, Building, Tree) but has near-zero IoU on thin/rare classes (Pole, SignSymbol, Pedestrian, Bicyclist); val mIoU clearly below the pretrained model.
@@ -161,79 +162,86 @@ Source: `EXPERIMENTS.md`, `results/experiments_table.csv`, `results/val_per_clas
 - **Result:** Parent = R2. best val mIoU **0.6455** at epoch 17 of 18 run (18 planned, early stop: no); val pixel accuracy 0.9024; val mIoU at native 360x480 0.6459; training time 1458 s (24.3 min) on 4 CPU cores. Difference to R2: val mIoU +0.0027. Final-epoch train loss 0.2201 vs 0.3454 (R2); final-epoch val loss (weighted CE) 0.5587 vs 0.3931; final-epoch unweighted val CE 0.3243 vs 0.3241; val pixel accuracy difference +0.0048. Per-class val IoU change R4-R2: Sky -0.0052, Building +0.0089, Pole -0.0549, Road +0.0127, Pavement +0.0116, Tree -0.0083, SignSymbol +0.0246, Fence +0.0156, Car -0.0142, Pedestrian +0.0130, Bicyclist +0.0257. Hypothesis not confirmed for mIoU (no-augmentation is marginally higher, a difference too small to separate from seed noise with one run each); confirmed for overfitting signs: lower train loss and clearly higher weighted validation loss without augmentation. Note: R2's train loss is measured on augmented images, so the train-loss comparison is not like-for-like.
 - **One-line conclusion:** With an 18-epoch CPU schedule, switching augmentation off does not hurt validation mIoU (near-tie with R2), but it increases the train/validation gap; R4 has the highest val mIoU and was therefore selected as the final model by the pre-set rule.
 
-Per-class validation IoU of every run (`results/val_per_class_all_runs.csv`):
+### R5 (GPU native-resolution final run)
+- **What changed vs R4:** Same architecture, loss, optimizer, seed, and `augment: false` as R4, trained at full native **360x480** resolution on a Colab **Tesla T4** GPU with AMP mixed precision (`amp: true`), max 60 epochs, early stopping patience 5 on val mIoU (`configs/R5.json`, `results/R5_config.json`).
+- **Result:** best val mIoU **0.7254** at epoch 23 of 28 run (60 planned, early stop: yes, patience 5); val pixel accuracy **0.9335**; val mean recall **0.8477**; training time **294 s (4.9 min, 10.5 s/epoch)** on Tesla T4 (`results/R5_summary.json`, `results/R5_epochs.csv`, `results/R5_val_metrics.json`). Difference to CPU R4: val mIoU **+0.0799**, val pixel accuracy **+0.0311**. Test set (233 images, `results/R5_test_metrics.json`): test mIoU **0.6353** (**+0.0925** vs CPU R4, **+0.2297** vs R0), test pixel accuracy **0.8974** (**+0.0441** vs CPU R4), test mean recall **0.7706** (**+0.0565** vs CPU R4).
+- **One-line conclusion:** Training the final R4 configuration to convergence at full native 360x480 resolution on a T4 GPU raises test mIoU by +0.0925 (improving all 11 classes) while cutting training time by ~5x and inference latency by 12.2x (FP32) to 18.3x (FP16).
 
-| class | R0 | R1 | R2 | R3 | R4 |
-|---|---|---|---|---|---|
-| Sky | 0.9426 | 0.9421 | 0.9401 | 0.9402 | 0.9349 |
-| Building | 0.8237 | 0.8868 | 0.7830 | 0.7510 | 0.7919 |
-| Pole | 0.0000 | 0.0242 | 0.1529 | 0.1045 | 0.0980 |
-| Road | 0.9467 | 0.9619 | 0.9306 | 0.9225 | 0.9433 |
-| Pavement | 0.7959 | 0.8574 | 0.7892 | 0.7733 | 0.8007 |
-| Tree | 0.7848 | 0.8903 | 0.9024 | 0.8722 | 0.8942 |
-| SignSymbol | 0.0000 | 0.4132 | 0.2733 | 0.2566 | 0.2979 |
-| Fence | 0.0000 | 0.6242 | 0.5653 | 0.5185 | 0.5809 |
-| Car | 0.3573 | 0.4996 | 0.7876 | 0.6883 | 0.7734 |
-| Pedestrian | 0.0000 | 0.3148 | 0.3312 | 0.3693 | 0.3443 |
-| Bicyclist | 0.0000 | 0.0019 | 0.6153 | 0.5994 | 0.6409 |
-| **mIoU** | **0.4228** | **0.5833** | **0.6428** | **0.6178** | **0.6455** |
-| pixel accuracy | 0.8780 | 0.9211 | 0.8976 | 0.8847 | 0.9024 |
-| mIoU native 360x480 | 0.4230 | 0.5832 | 0.6431 | 0.6187 | 0.6459 |
+Per-class validation IoU of every run (`results/val_per_class_all_runs.csv`, `results/R5_val_metrics.json`):
+
+| class | R0 | R1 | R2 | R3 | R4 | R5 (GPU 360x480) |
+|---|---|---|---|---|---|---|
+| Sky | 0.9426 | 0.9421 | 0.9401 | 0.9402 | 0.9349 | 0.9393 |
+| Building | 0.8237 | 0.8868 | 0.7830 | 0.7510 | 0.7919 | 0.8733 |
+| Pole | 0.0000 | 0.0242 | 0.1529 | 0.1045 | 0.0980 | 0.1607 |
+| Road | 0.9467 | 0.9619 | 0.9306 | 0.9225 | 0.9433 | 0.9490 |
+| Pavement | 0.7959 | 0.8574 | 0.7892 | 0.7733 | 0.8007 | 0.8126 |
+| Tree | 0.7848 | 0.8903 | 0.9024 | 0.8722 | 0.8942 | 0.9106 |
+| SignSymbol | 0.0000 | 0.4132 | 0.2733 | 0.2566 | 0.2979 | 0.4630 |
+| Fence | 0.0000 | 0.6242 | 0.5653 | 0.5185 | 0.5809 | 0.6875 |
+| Car | 0.3573 | 0.4996 | 0.7876 | 0.6883 | 0.7734 | 0.8568 |
+| Pedestrian | 0.0000 | 0.3148 | 0.3312 | 0.3693 | 0.3443 | 0.5451 |
+| Bicyclist | 0.0000 | 0.0019 | 0.6153 | 0.5994 | 0.6409 | 0.7820 |
+| **mIoU** | **0.4228** | **0.5833** | **0.6428** | **0.6178** | **0.6455** | **0.7254** |
+| pixel accuracy | 0.8780 | 0.9211 | 0.8976 | 0.8847 | 0.9024 | 0.9335 |
+| mIoU native 360x480 | 0.4230 | 0.5832 | 0.6431 | 0.6187 | 0.6459 | 0.7254 |
 
 ## 6. Final test results
-Source: `results/test_metrics.json`, `results/test_per_class_iou.csv`, `logs/eval_recheck.txt`.
-- **Final model = R4** (Augmentation ablation: R2 configuration (class-weighted CE) with train augmentation off), checkpoint `checkpoints/R4/best.pt` (epoch 17).
-  Selection rule: highest validation mIoU among the runs at the main resolution; R4 has the highest validation mIoU of all runs, so it is the final model by the pre-set rule; R2 (identical except that augmentation is on) is within a few thousandths and is an equally defensible choice - see DECISIONS.md D23. Only R4 and the baseline R0 were evaluated on the test set.
-- Test set: 233 images, evaluated once after all selection was finished. Baseline = R0, checkpoint epoch 18.
-- A fresh process re-evaluated both saved checkpoints and reproduced `results/test_metrics.json` exactly (`logs/eval_recheck.txt`: RECHECK PASSED).
+Source: `results/test_metrics.json`, `results/test_per_class_iou.csv`, `results/R5_test_metrics.json`, `results/R5_test_per_class_iou.csv`, `results/R5_comparison.json`, `logs/eval_recheck.txt`.
+- **Controlled CPU final model = R4** (Augmentation ablation: R2 configuration (class-weighted CE) with train augmentation off), checkpoint `checkpoints/R4/best.pt` (epoch 17).
+  Selection rule: highest validation mIoU among the runs at the main resolution; R4 has the highest validation mIoU of all CPU runs, so it is the final model by the pre-set rule; R2 (identical except that augmentation is on) is within a few thousandths and is an equally defensible choice - see DECISIONS.md D23. Only R4 and the baseline R0 were evaluated on the test set in the CPU suite.
+- **GPU native-resolution final model = R5** (R4 configuration trained at 360x480 with AMP on Tesla T4 GPU, best checkpoint epoch 23 of 28, early-stopped with patience 5), evaluated once on the same 233-image test set (`results/R5_test_metrics.json`).
+- Test set: 233 images, evaluated once per final model after selection finished. Baseline = R0, checkpoint epoch 18.
+- A fresh process re-evaluated both CPU checkpoints (R4, R0) and reproduced `results/test_metrics.json` exactly (`logs/eval_recheck.txt`: RECHECK PASSED). For R5, `results/R5_val_metrics.json` matches `max(results/R5_epochs.csv["val_miou"])` to `< 1e-12`.
 
 Overall test metrics:
 
 | model | mIoU | pixel accuracy | mean recall | mIoU native 360x480 | pixel acc native 360x480 |
 |---|---|---|---|---|---|
-| final R4 | 0.5427 | 0.8533 | 0.7141 | 0.5433 | 0.8537 |
-| baseline R0 | 0.4056 | 0.8594 | 0.4681 | 0.4058 | 0.8596 |
-| difference (final - baseline) | +0.1372 | -0.0061 | +0.2460 | +0.1374 | -0.0059 |
+| **GPU final R5 (360x480)** | **0.6353** | **0.8974** | **0.7706** | **0.6353** | **0.8974** |
+| CPU final R4 (240x320) | 0.5427 | 0.8533 | 0.7141 | 0.5433 | 0.8537 |
+| CPU baseline R0 (240x320) | 0.4056 | 0.8594 | 0.4681 | 0.4058 | 0.8596 |
+| difference (CPU R4 - R0) | +0.1372 | -0.0061 | +0.2460 | +0.1374 | -0.0059 |
+| **difference (GPU R5 - CPU R4)** | **+0.0925** | **+0.0441** | **+0.0565** | **+0.0920** | **+0.0437** |
+| **difference (GPU R5 - R0)** | **+0.2297** | **+0.0380** | **+0.3025** | **+0.2294** | **+0.0378** |
 
-Per-class test IoU and recall (input resolution 240x320):
+Per-class test IoU and recall (CPU R4 & R0 at 240x320; GPU R5 at native 360x480):
 
-| class | IoU final R4 | IoU baseline R0 | IoU gain | recall final R4 | recall baseline R0 | IoU final R4 native |
-|---|---|---|---|---|---|---|
-| Sky | 0.9042 | 0.9111 | -0.0068 | 0.9375 | 0.9463 | 0.9037 |
-| Building | 0.7092 | 0.7429 | -0.0337 | 0.7757 | 0.9145 | 0.7102 |
-| Pole | 0.1746 | 0.0000 | +0.1746 | 0.5189 | 0.0000 | 0.1745 |
-| Road | 0.8961 | 0.8849 | +0.0112 | 0.9413 | 0.9641 | 0.8962 |
-| Pavement | 0.6985 | 0.6523 | +0.0462 | 0.8476 | 0.7534 | 0.6986 |
-| Tree | 0.6997 | 0.6677 | +0.0320 | 0.8293 | 0.8090 | 0.7004 |
-| SignSymbol | 0.2431 | 0.0000 | +0.2431 | 0.5981 | 0.0000 | 0.2443 |
-| Fence | 0.2492 | 0.0000 | +0.2492 | 0.4022 | 0.0000 | 0.2497 |
-| Car | 0.7464 | 0.6026 | +0.1438 | 0.8188 | 0.7620 | 0.7468 |
-| Pedestrian | 0.3148 | 0.0000 | +0.3148 | 0.7286 | 0.0000 | 0.3155 |
-| Bicyclist | 0.3344 | 0.0000 | +0.3344 | 0.4570 | 0.0000 | 0.3359 |
-| **mean** | **0.5427** | **0.4056** | **+0.1372** | 0.7141 | 0.4681 | 0.5433 |
+| class | IoU GPU R5 | IoU CPU R4 | IoU R0 | gain R5 - R4 | gain R4 - R0 | recall GPU R5 | recall CPU R4 | recall R0 | IoU R4 native |
+|---|---|---|---|---|---|---|---|---|---|
+| Sky | 0.9149 | 0.9042 | 0.9111 | +0.0107 | -0.0068 | 0.9471 | 0.9375 | 0.9463 | 0.9037 |
+| Building | 0.8006 | 0.7092 | 0.7429 | +0.0914 | -0.0337 | 0.8670 | 0.7757 | 0.9145 | 0.7102 |
+| Pole | 0.2834 | 0.1746 | 0.0000 | +0.1088 | +0.1746 | 0.5173 | 0.5189 | 0.0000 | 0.1745 |
+| Road | 0.9228 | 0.8961 | 0.8849 | +0.0267 | +0.0112 | 0.9433 | 0.9413 | 0.9641 | 0.8962 |
+| Pavement | 0.7807 | 0.6985 | 0.6523 | +0.0822 | +0.0462 | 0.9465 | 0.8476 | 0.7534 | 0.6986 |
+| Tree | 0.7443 | 0.6997 | 0.6677 | +0.0446 | +0.0320 | 0.8794 | 0.8293 | 0.8090 | 0.7004 |
+| SignSymbol | 0.3928 | 0.2431 | 0.0000 | +0.1497 | +0.2431 | 0.6246 | 0.5981 | 0.0000 | 0.2443 |
+| Fence | 0.3739 | 0.2492 | 0.0000 | +0.1246 | +0.2492 | 0.4889 | 0.4022 | 0.0000 | 0.2497 |
+| Car | 0.7861 | 0.7464 | 0.6026 | +0.0397 | +0.1438 | 0.8502 | 0.8188 | 0.7620 | 0.7468 |
+| Pedestrian | 0.4874 | 0.3148 | 0.0000 | +0.1727 | +0.3148 | 0.7331 | 0.7286 | 0.0000 | 0.3155 |
+| Bicyclist | 0.5009 | 0.3344 | 0.0000 | +0.1664 | +0.3344 | 0.6788 | 0.4570 | 0.0000 | 0.3359 |
+| **mean** | **0.6353** | **0.5427** | **0.4056** | **+0.0925** | **+0.1372** | **0.7706** | **0.7141** | **0.4681** | **0.5433** |
 
-- Validation vs test for the final model: val mIoU 0.6455, test mIoU 0.5427.
-- Validation vs test for the baseline: val mIoU 0.4228, test mIoU 0.4056.
+- Validation vs test for GPU R5: val mIoU 0.7254, test mIoU 0.6353 (-0.0902).
+- Validation vs test for CPU R4: val mIoU 0.6455, test mIoU 0.5427 (-0.1027).
+- Validation vs test for CPU baseline R0: val mIoU 0.4228, test mIoU 0.4056.
 
 ## 7. Resolution vs inference time
-Source: `results/resolution_vs_time.csv`, `results/timing_all.csv`, `figures/resolution_vs_time.png`.
-- Device: **CPU (4 threads)** (Intel(R) Xeon(R) Processor @ 2.10GHz); batch 1; `torch.inference_mode()`; 10 warm-up passes then
-  100 timed passes; mean +- sample std; FPS = 1000 / mean ms. Model timed: final model R4 weights at each
-  resolution (model forward only, including the internal reflect-padding; no data loading).
+Source: `results/resolution_vs_time.csv`, `results/timing_all.csv`, `results/R5_gpu_timing.csv`, `figures/resolution_vs_time.png`, `results/R5_gpu_timing.png`.
+- **CPU timing:** **CPU (4 threads)** (Intel(R) Xeon(R) Processor @ 2.10GHz); batch 1; `torch.inference_mode()`; 10 warm-up passes then 100 timed passes; mean +- sample std; FPS = 1000 / mean ms; R4 weights (ResNet-18 U-Net, 14,329,659 params).
+- **GPU timing:** **Tesla T4** GPU (Colab); batch 1; `torch.inference_mode()` with `torch.cuda.synchronize()`; 10 warm-up passes then 100 timed passes; R5 weights (identical architecture & parameter count) timed in both FP32 and AMP FP16.
 
-| resolution (H x W) | megapixels | ms / image (mean +- std) | FPS | run trained at this resolution | val mIoU (trained at res) | val mIoU native (trained at res) | test mIoU (trained at res) | val mIoU of R4 weights applied at this res (no retraining) |
-|---|---|---|---|---|---|---|---|---|
-| 180x240 | 0.0432 | 40.6 +- 5.0 | 24.6 | R3 | 0.6178 | 0.6187 | TBD | 0.6148 |
-| 240x320 | 0.0768 | 72.2 +- 10.8 | 13.9 | R4 | 0.6455 | 0.6459 | 0.5427 | 0.6455 |
-| 360x480 | 0.1728 | 130.0 +- 15.6 | 7.7 | none (TBD) | TBD | TBD | TBD | 0.6475 |
+| resolution (H x W) | megapixels | CPU ms (FP32) | CPU FPS | GPU T4 ms (FP32) | GPU T4 FPS (FP32) | GPU T4 ms (FP16) | GPU T4 FPS (FP16) | run trained at res | val mIoU (trained) | val mIoU native (trained) | test mIoU (trained) | val mIoU R4 weights (no retrain) | val mIoU R5 weights (no retrain) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 180x240 | 0.0432 | 40.6 +- 5.0 | 24.6 | 4.9 +- 1.0 | 202.1 | 5.3 +- 0.7 | 187.7 | R3 (CPU) | 0.6178 | 0.6187 | TBD | 0.6148 | 0.6230 |
+| 240x320 | 0.0768 | 72.2 +- 10.8 | 13.9 | 6.0 +- 0.2 | 165.9 | 5.5 +- 0.9 | 180.7 | R4 (CPU) | 0.6455 | 0.6459 | 0.5427 | 0.6455 | 0.6924 |
+| 360x480 | 0.1728 | 130.0 +- 15.6 | 7.7 | 10.7 +- 0.1 | 93.6 | 7.1 +- 0.6 | 140.5 | **R5 (GPU)** | **0.7254** | **0.7254** | **0.6353** | 0.6475 | **0.7254** |
 
-- Test mIoU is reported only for the final model (the test set was used only for the final model and the baseline);
-  no model was trained at 360x480 in this CPU budget -> TBD (see section 11).
-- Caution when comparing rows: the 180x240 model (R3) was trained with augmentation on (its parent is R2), the 240x320 final
-  model (R4) with augmentation off. The strictly controlled resolution pair is R3 vs R2: val mIoU 0.6178 at 180x240 vs
-  0.6428 at 240x320 (native 360x480 scoring: 0.6187 vs 0.6431).
-- The last column applies the 240x320-trained final weights at other input sizes without retraining (validation set).
-- Inference time of every run at its own training resolution (`results/timing_all.csv`): R0 (240x320) 40.8 +- 6.0 ms; R1 (240x320) 71.5 +- 9.2 ms; R2 (240x320) 66.1 +- 8.1 ms; R3 (180x240) 41.6 +- 6.1 ms; R4 (240x320) 72.2 +- 10.8 ms.
+- GPU vs CPU speedup (Tesla T4 vs 4 CPU cores): at 180x240 **8.2x** (FP32) / **7.6x** (FP16); at 240x320 **12.0x** (FP32) / **13.0x** (FP16); at 360x480 **12.2x** (FP32) / **18.3x** (FP16). At the smallest input (180x240), FP16 kernel/autocast overhead slightly exceeds FP32 (5.3 vs 4.9 ms), while at native 360x480 AMP FP16 cuts latency from 10.7 ms (93.6 FPS) to 7.1 ms (140.5 FPS).
+- Test mIoU is reported only for the final models (R4 at 240x320, R5 at 360x480, plus baseline R0); R3 (180x240) was evaluated on validation only.
+- Caution when comparing rows: R3 (180x240, 18 CPU epochs, augment on), R4 (240x320, 18 CPU epochs, augment off), and R5 (360x480, 28 GPU epochs to early-stopping convergence, augment off) differ in schedule length as well as resolution. The strictly controlled CPU resolution pair is R3 vs R2: val mIoU 0.6178 at 180x240 vs 0.6428 at 240x320 (native 360x480 scoring: 0.6187 vs 0.6431).
+- The last two columns apply the 240x320-trained R4 weights and 360x480-trained R5 weights across all three resolutions without retraining (validation set).
+- CPU inference time of every run at its own training resolution (`results/timing_all.csv`): R0 (240x320) 40.8 +- 6.0 ms; R1 (240x320) 71.5 +- 9.2 ms; R2 (240x320) 66.1 +- 8.1 ms; R3 (180x240) 41.6 +- 6.1 ms; R4 (240x320) 72.2 +- 10.8 ms.
 
 ## 8. Error analysis facts (copy of `ERROR_FACTS.md`)
 
@@ -335,6 +343,19 @@ Source: `results/val_per_class_deltas.csv`, `results/val_per_class_all_runs.csv`
 - Class frequencies differ between splits (e.g. Bicyclist: train 0.30%, val 2.26%, test 0.20% of labelled pixels), so val and test per-class numbers are not directly comparable.
 - Void pixels (label 11) are excluded from the loss and from every metric.
 
+### 6. GPU R5 (360x480) test error-analysis summary
+Sources: `results/R5_test_metrics.json`, `results/R5_confusion_matrix.csv`, `results/R5_comparison.json`, `results/R5_qualitative_selection.csv`, `results/R5_confusion_matrix.png`, `results/R5_qualitative_best.png`, `results/R5_qualitative_worst.png`.
+- Worst 3 classes by TEST IoU: **Pole** (0.2834, recall 0.5173), **Fence** (0.3739, recall 0.4889), **SignSymbol** (0.3928, recall 0.6246) — all substantially higher than CPU R4 (0.1746, 0.2492, 0.2431).
+- Best 3 classes by TEST IoU: **Road** (0.9228), **Sky** (0.9149), **Building** (0.8006).
+- Top 5 row-normalised confusion pairs on TEST (R5, 360x480):
+  - Fence -> Building: 33.15% (158075 pixels)
+  - SignSymbol -> Building: 23.53% (95674 pixels)
+  - Pole -> Building: 23.01% (109054 pixels)
+  - Pole -> Tree: 11.51% (54537 pixels)
+  - Bicyclist -> Pedestrian: 9.63% (7339 pixels — down sharply from 27.65% in CPU R4)
+- Best 4 test images by per-image mIoU (R5): `0001TP_008550.png` (mIoU 0.741, 6.6% wrong); `Seq05VD_f02970.png` (mIoU 0.710, 7.0% wrong); `Seq05VD_f01470.png` (mIoU 0.704, 9.0% wrong); `Seq05VD_f04920.png` (mIoU 0.676, 6.3% wrong).
+- Worst 4 test images by per-image mIoU (R5): `Seq05VD_f02610.png` (mIoU 0.155, 47.1% wrong — same ground-truth mismatch noted in R4); `Seq05VD_f03810.png` (mIoU 0.398, 6.4% wrong); `0001TP_009990.png` (mIoU 0.406, 12.2% wrong); `Seq05VD_f03600.png` (mIoU 0.419, 14.2% wrong).
+
 ## 9. Figures (every file in `figures/`)
 
 | file | what it shows | report section |
@@ -354,6 +375,11 @@ Source: `results/val_per_class_deltas.csv`, `results/val_per_class_all_runs.csv`
 | `figures/qualitative_best.png` | 4 TEST images with the highest per-image mIoU: Image, Ground truth, Prediction, Error map, shared legend | Qualitative results |
 | `figures/qualitative_worst.png` | 4 TEST images with the lowest per-image mIoU: Image, Ground truth, Prediction, Error map, shared legend | Error analysis |
 | `figures/resolution_vs_time.png` | Left: inference ms/image (mean +- std) and FPS at 180x240, 240x320, 360x480; right: val mIoU vs inference time | Resolution vs inference time (required by idea #16) |
+| `results/R5_curves.png` | Train/val loss and val mIoU per epoch for GPU run R5 (360x480, early stop epoch 28, best epoch 23) | GPU R5 training curves |
+| `results/R5_confusion_matrix.png` | Row-normalised 11x11 pixel confusion matrix (%) of GPU final model R5 on the TEST set | Final GPU test results / error analysis |
+| `results/R5_qualitative_best.png` | 4 TEST images with highest per-image mIoU for R5 (360x480): Image, GT, Prediction, Error map | Qualitative results (GPU R5) |
+| `results/R5_qualitative_worst.png` | 4 TEST images with lowest per-image mIoU for R5 (360x480): Image, GT, Prediction, Error map | Error analysis (GPU R5) |
+| `results/R5_gpu_timing.png` | Tesla T4 GPU FP32 inference time (ms/image +- std and FPS) at 180x240, 240x320, 360x480 | Resolution vs inference time (GPU) |
 
 ## 10. Decisions made without the student (copy of `DECISIONS.md`)
 
@@ -385,24 +411,36 @@ Source: `results/val_per_class_deltas.csv`, `results/val_per_class_all_runs.csv`
 | D23 | **Final model = R4** (ResNet-18 U-Net, class-weighted CE, augmentation off, 240x320): best val mIoU 0.6455, vs R2 0.6428, R3 0.6178, R1 0.5833, R0 0.4228 (`results/<run>/val_metrics.json`). Decided **before** the test set was evaluated. | The task's selection rule is "best val mIoU", fixed in advance and applied literally. Caveat recorded for the report: the R4-R2 gap is 0.0027 with a single seed (within plausible seed noise), and R4's validation loss is higher than R2's (see EXPERIMENTS.md), so R2 (same model with augmentation) is an equally defensible choice; only R4 and the baseline R0 were evaluated on the test set. |
 | D24 | The test set was evaluated for exactly two checkpoints (final R4, baseline R0), once, after D23. R1, R2, R3 have validation metrics only. | Rule 4 (keep the test set untouched until final evaluation). |
 | D25 | Because the final model is R4 while R3's parent is R2, the controlled resolution comparison is **R3 vs R2** (only the resolution differs). R3 vs R1 is also tabulated but differs in two factors (loss and resolution). | Keeps "one change per experiment" honest. |
+| D26 | **Phase 1 audit fixes applied only where CPU results (R0-R4) are unaffected:** fixed GPU device crash in `figures.py:qualitative()`, switched `train.py:validate()` to FP32 so AMP training validation matches `evaluate.py` and `check_handoff.py`, added safe zero-row confusion normalization, extended figure color palette for 6+ runs, added `cudnn.deterministic=True`/`benchmark=False` in `utils.py`, added missing `os.makedirs`, and fixed `--pairs` in `make_reports.py`. See `AUDIT.md`. | Fixes real GPU/AMP and multi-run bugs before R5 while keeping R0-R4 strictly untouched. |
+| D27 | **Left `median_frequency_weights` denominator (`m.size`, incl. void) unchanged** (`src/data.py:119`). | Matches standard SegNet definition; changing it would alter class weights and invalidate comparability with CPU runs R2-R4. |
+| D28 | **Reconciled local `main` onto `origin/main` (`9ae9660`) and restored uncorrupted CPU `results/` and `logs/` from the pre-scrub commit (`2fe89aa`).** | Remote `origin/main` was rewritten to remove the student ID for public hosting, which accidentally truncated digit substrings inside floats in 29 `results/` and `logs/` files. Rebasing on `origin/main` and restoring those numeric files preserves the scrubbed git history while repairing the real CPU numbers without force-pushing. |
+| D29 | **Colab GPU run `R5` configuration:** R4 settings (ImageNet-pretrained ResNet-18 U-Net, median-frequency weighted CE, `augment=False`, AdamW, cosine LR, seed 42) at 360x480, `amp=True`, `patience=5`, `epochs=60`, Google Drive checkpointing with auto-resume, exporting all 18 `results/R5_*` files into `R5_results.zip`. GPU inference timing records both FP32 and AMP FP16. | Matches Phase 2 requirements, protects against Colab disconnects, keeps CPU results R0-R4 untouched, and provides every file needed for Phase 3 integration. |
+| D30 | **Phase 3 integration of R5 GPU results:** added all 18 `results/R5_*` files plus `results/R5_comparison.json` and `configs/R5.json`; appended `R5` to `results/experiments_table.csv`; updated `results/resolution_vs_time.csv` with R5 360x480 mIoU and Tesla T4 GPU timing (FP32 + FP16) while keeping R0-R4 CPU rows untouched; updated `HANDOFF.md`, `README.md`, `EXPERIMENTS.md`, and `src/check_handoff.py`. | Preserves the controlled CPU experiments (R0-R4) untouched while documenting the new GPU headline results with 100% programmatic traceability. |
 
-## 11. TBD items and recommended Colab reruns
+## 11. Status of previously TBD items and remaining follow-ups
 
-- **mIoU of a model trained at 360x480: TBD** (no model was trained at the native resolution on CPU). Rerun: `notebooks/AI4201_Project16_Colab.ipynb` on a Colab T4 (final configuration at 360x480, mixed precision, up to 60 epochs, early-stopping patience 10); it writes its own val/test metrics, confusion matrix, qualitative figures and resolution-vs-time table.
-- **GPU (T4) inference times: TBD.** All times here are CPU times; the notebook's section 5 measures the same three resolutions on the GPU.
-- **Converged training: TBD.** Every CPU run reached its best validation mIoU in the last epochs of an 18-epoch schedule and none triggered early stopping, so all models are budget-limited. Recommended: rerun R0-R4 on Colab with `"epochs": 60` and `"amp": true` in each config (`python src/train.py --config configs/R<k>.json`), then repeat the evaluation commands in README.md.
-- **Seed variance: TBD.** One seed (42) per run. Recommended: repeat at least R2 and R4 with seeds 43 and 44 (change `"seed"` and `"run"` in the config) before claiming that augmentation off is better or worse; their validation gap here is a few thousandths.
-- **Final-model choice R4 vs R2:** decided by the pre-set rule (best val mIoU). If the Colab rerun with longer training shows the augmented configuration (R2) ahead, use it as the final model and say so in the report. R2 was not evaluated on the test set here.
-- **The notebook has not been executed on a GPU.** It was executed end-to-end on CPU with `SMOKE_TEST=True` (`logs/notebook_smoke.txt`); the CUDA / mixed-precision branch of `src/train.py` is therefore untested in this environment.
-- **Test-set mIoU for R1, R2, R3: not measured on purpose** (test set reserved for the final model and the baseline). They can be produced with `python src/evaluate.py --final R2 --baseline R0` style calls if the course allows reporting them; note this overwrites `results/test_metrics.json`.
-- **Label quality:** at least one test image (Seq05VD_f02610) shows a visible image/label mismatch; this was observed, not systematically audited (TBD).
+- **mIoU of a model trained at 360x480: RESOLVED by R5.** Trained at native 360x480 on a Colab Tesla T4 GPU (`notebooks/AI4201_Project16_Colab.ipynb`, AMP mixed precision, patience 5, max 60 epochs): val mIoU **0.7254**, test mIoU **0.6353**, test pixel accuracy **0.8974** (`results/R5_val_metrics.json`, `results/R5_test_metrics.json`).
+- **GPU (T4) inference times: RESOLVED by R5.** Measured on Tesla T4 (batch 1, 10 warm-up + 100 timed passes, `results/R5_gpu_timing.csv`): 180x240 = 4.9 ms FP32 (202.1 FPS) / 5.3 ms FP16; 240x320 = 6.0 ms FP32 (165.9 FPS) / 5.5 ms FP16; 360x480 = 10.7 ms FP32 (93.6 FPS) / 7.1 ms FP16 (140.5 FPS).
+- **Converged training for the final configuration: RESOLVED by R5.** R5 reached its peak val mIoU at epoch 23 and triggered early stopping at epoch 28 (patience 5). The earlier CPU controlled runs R0-R4 remain 18-epoch budget-limited experiments.
+- **Colab GPU notebook execution: RESOLVED by R5.** Executed end-to-end on a Tesla T4 GPU with AMP mixed precision and Google Drive checkpointing; all 18 `results/R5_*` files are archived in `results/`.
+- **Seed variance: TBD.** Single seed (42) per run. Repeating R5 (and comparing augmented R2 vs unaugmented R4 at 360x480) with additional seeds would quantify variance.
+- **Test-set mIoU for R1, R2, R3: not measured on purpose** (test set reserved for final models R4, R5 and baseline R0).
+- **Label quality:** at least one test image (`Seq05VD_f02610.png`) shows a visible image/label mismatch (worst image for both CPU R4 and GPU R5); not systematically audited (TBD).
 - Report and slides are NOT written (out of scope for this session).
 
 ## 12. Result files index
 
 | file | content |
 |---|---|
-| `results/test_metrics.json` | TEST metrics of final R4 and baseline R0: mIoU, pixel accuracy, mean recall, per-class IoU and recall, confusion matrices, plus native-360x480 variants |
+| `results/R5_test_metrics.json`, `results/R5_val_metrics.json` | TEST and VAL metrics of GPU native-resolution final model R5 (360x480, Tesla T4): mIoU, pixel accuracy, mean recall, per-class IoU/recall, confusion matrices |
+| `results/R5_test_per_class_iou.csv`, `results/R5_test_per_image.csv` | R5 per-class TEST/VAL IoU & recall, and per-image TEST mIoU & pixel accuracy |
+| `results/R5_confusion_matrix.csv`, `results/R5_confusion_matrix.png` | R5 row-normalised TEST confusion matrix (%) and heatmap |
+| `results/R5_epochs.csv`, `results/R5_summary.json`, `results/R5_config.json`, `results/R5_environment.txt` | R5 per-epoch training log, summary, exact config, and Colab Tesla T4 environment details |
+| `results/R5_gpu_timing.csv`, `results/R5_gpu_timing.png` | Tesla T4 batch-1 inference timing (FP32 + AMP FP16) at 180x240, 240x320, 360x480 |
+| `results/R5_val_metrics_at_180x240.json`, `results/R5_val_metrics_at_240x320.json` | R5 weights evaluated at lower resolutions on VAL without retraining |
+| `results/R5_qualitative_best.png`, `results/R5_qualitative_worst.png`, `results/R5_qualitative_selection.csv`, `results/R5_curves.png` | R5 best/worst 4 TEST qualitative figures, selection CSV, and training curves |
+| `results/R5_comparison.json` | Exact derived deltas (R5 vs R4, R5 vs R0), R5 top confusions, and GPU vs CPU speedups |
+| `results/test_metrics.json` | TEST metrics of CPU final R4 and baseline R0: mIoU, pixel accuracy, mean recall, per-class IoU and recall, confusion matrices, plus native-360x480 variants |
 | `results/test_per_class_iou.csv` | per-class TEST IoU / recall, final vs baseline, and the IoU gain |
 | `results/test_confusion_row_normalized.csv` | row-normalised TEST confusion matrix of the final model (%) |
 | `results/test_per_image_R4.csv, results/test_per_image_R0.csv` | per-image TEST mIoU and pixel accuracy |
