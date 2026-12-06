@@ -58,7 +58,8 @@ def main(runs, final, baseline, pairs):
 
     test = load_json(os.path.join(RES, "test_metrics.json"))
     mat = np.array(test["final"]["confusion_matrix"], dtype=np.float64)
-    norm = 100 * mat / mat.sum(axis=1, keepdims=True)
+    row_sum = mat.sum(axis=1, keepdims=True)
+    norm = np.divide(100.0 * mat, row_sum, out=np.zeros_like(mat), where=row_sum > 0)
     conf = []
     for i, g in enumerate(CLASSES):
         for j, p in enumerate(CLASSES):

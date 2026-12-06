@@ -47,16 +47,18 @@ def cosine_factor(epoch_idx, total_epochs, eta_min_ratio):
 
 @torch.no_grad()
 def validate(model, loader, criterion, device, amp=False):
-    """Returns (loss with the run criterion, plain CE, metrics dict, confusion matrix)."""
+    """Returns (loss with the run criterion, plain CE, metrics dict, confusion matrix).
+
+    Always runs forward pass in FP32 so validation metrics match evaluate.py
+    even when training uses AMP (amp=True on CUDA).
+    """
     model.eval()
     plain = nn.CrossEntropyLoss(ignore_index=VOID)
     cm = ConfusionMatrix()
     tot, tot_plain, n = 0.0, 0.0, 0
     for x, y in loader:
         x, y = x.to(device), y.to(device)
-        with torch.autocast(device.type, enabled=amp):
-            logits = model(x)
-        logits = logits.float()
+        logits = model(x).float()
         tot += criterion(logits, y).item() * x.size(0)
         tot_plain += plain(logits, y).item() * x.size(0)
         n += x.size(0)
@@ -152,7 +154,8 @@ def train(cfg, stop_after_epoch=None, fresh=False, charge_budget=True, time_cate
             x, y = x.to(device), y.to(device)
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device.type, enabled=amp):
-                loss = criterion(model(x).float(), y)
+                logits = model(x)
+            loss = criterion(logits.float(), y)
             if not torch.isfinite(loss):
                 raise RuntimeError(f"non-finite loss at epoch {epoch}")
             scaler.scale(loss).backward()

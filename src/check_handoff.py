@@ -27,7 +27,6 @@ WHITELIST = {
     "1000": "definition of FPS = 1000 / ms",
     "2015": "publication year in a method citation",
     "4201": "course code AI4201",
-    "": "student ID",
 }
 
 

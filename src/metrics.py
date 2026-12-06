@@ -112,6 +112,7 @@ def _unit_test():
     out.append(f"single-image mIoU helper on the toy example = {image_miou(t, p, 3, V):.6f}")
     out.append("ALL METRIC TESTS PASSED")
     txt = "\n".join(out)
+    os.makedirs(os.path.join(ROOT, "logs"), exist_ok=True)
     with open(os.path.join(ROOT, "logs", "metric_test.txt"), "w") as f:
         f.write(_unit_test.__doc__ + "\n" + txt + "\n")
     print(txt)

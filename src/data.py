@@ -167,6 +167,7 @@ def check_and_stats(root=DATA_ROOT_DEFAULT):
             train_masks = masks
     lines.append(f"OVERALL: {'ALL CHECKS PASSED' if ok else 'CHECKS FAILED'}")
     os.makedirs(os.path.join(ROOT, "logs"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     with open(os.path.join(ROOT, "logs", "data_check.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
     pd.DataFrame(rows).to_csv(os.path.join(ROOT, "results", "class_stats.csv"), index=False)

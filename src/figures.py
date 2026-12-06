@@ -24,7 +24,9 @@ from utils import (CLASSES, DATA_ROOT_DEFAULT, NUM_CLASSES, PALETTE, ROOT, VOID,
 FIG = os.path.join(ROOT, "figures")
 RES = os.path.join(ROOT, "results")
 LOGS = os.path.join(ROOT, "logs")
-C_BLUE, C_ORANGE, C_GREEN, C_RED, C_GREY = "#2f6db5", "#e07b28", "#3b9a5b", "#c8443c", "#6b7280"
+C_BLUE, C_ORANGE, C_GREEN, C_RED, C_GREY, C_PURPLE, C_TEAL = (
+    "#2f6db5", "#e07b28", "#3b9a5b", "#c8443c", "#6b7280", "#7c3aed", "#0d9488"
+)
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                      "savefig.dpi": 160, "savefig.bbox": "tight", "figure.facecolor": "white"})
 
@@ -229,7 +231,8 @@ def confusion_matrix_fig(final):
     t = load_json(os.path.join(RES, "test_metrics.json"))["final"]
     assert t["run"] == final
     mat = np.array(t["confusion_matrix"], dtype=np.float64)
-    norm = 100 * mat / mat.sum(axis=1, keepdims=True)
+    row_sum = mat.sum(axis=1, keepdims=True)
+    norm = np.divide(100.0 * mat, row_sum, out=np.zeros_like(mat), where=row_sum > 0)
     pd.DataFrame(norm, index=CLASSES, columns=CLASSES).to_csv(
         os.path.join(RES, "test_confusion_row_normalized.csv"), index_label="gt_class \\ predicted")
     fig, ax = plt.subplots(figsize=(8.6, 7.2))
@@ -258,16 +261,17 @@ def qualitative(final, k=4):
     from metrics import image_miou
     df = pd.read_csv(os.path.join(RES, f"test_per_image_{final}.csv")).sort_values("miou")
     model, ck, _ = load_best(final)
+    device = next(model.parameters()).device
     cfg = ck["config"]
     root = cfg["data"]["root"]
     root = root if os.path.isabs(root) else os.path.join(ROOT, root)
     ds = CamVid(root, "test", cfg["data"]["size"], augment=False)
     sel = []
     for kind, part in [("best", df.tail(k).iloc[::-1]), ("worst", df.head(k))]:
-        fig, axes = plt.subplots(k, 4, figsize=(13, 2.55 * k + 0.9))
+        fig, axes = plt.subplots(k, 4, figsize=(13, 2.55 * k + 0.9), squeeze=False)
         for r, (_, row) in enumerate(part.iterrows()):
             x, y = ds[int(row["index"])]
-            pred = model(x[None]).argmax(1)[0].numpy()
+            pred = model(x[None].to(device)).argmax(1)[0].cpu().numpy()
             y = y.numpy()
             err = np.full(y.shape + (3,), 235, dtype=np.uint8)       # correct = light grey
             err[(pred != y) & (y != VOID)] = (214, 39, 40)           # wrong = red
@@ -330,8 +334,9 @@ def resolution_vs_time_fig():
 
 def val_miou_all_runs(runs):
     fig, ax = plt.subplots(figsize=(7.2, 4.0))
-    colors = [C_GREY, C_BLUE, C_ORANGE, C_GREEN, C_RED]
-    for r, c in zip(runs, colors):
+    colors = [C_GREY, C_BLUE, C_ORANGE, C_GREEN, C_RED, C_PURPLE, C_TEAL]
+    for i, r in enumerate(runs):
+        c = colors[i % len(colors)]
         df = pd.read_csv(os.path.join(LOGS, f"{r}_epochs.csv"))
         desc = load_json(os.path.join(RES, r, "config.json"))["description"]
         ax.plot(df["epoch"], df["val_miou"], "-o", ms=3, color=c, label=f"{r} - {desc} (best {df['val_miou'].max():.3f})")
@@ -346,10 +351,11 @@ def val_miou_all_runs(runs):
 def per_class_iou_fig(runs, final, baseline):
     """Left: val per-class IoU of every run. Right: TEST per-class IoU, final vs baseline."""
     fig, ax = plt.subplots(1, 2, figsize=(15, 4.4), gridspec_kw={"width_ratios": [1.5, 1]})
-    colors = [C_GREY, C_BLUE, C_ORANGE, C_GREEN, C_RED]
+    colors = [C_GREY, C_BLUE, C_ORANGE, C_GREEN, C_RED, C_PURPLE, C_TEAL]
     x = np.arange(NUM_CLASSES)
     w = 0.8 / len(runs)
-    for k, (r, c) in enumerate(zip(runs, colors)):
+    for k, r in enumerate(runs):
+        c = colors[k % len(colors)]
         v = load_json(os.path.join(RES, r, "val_metrics.json"))
         ax[0].bar(x + (k - (len(runs) - 1) / 2) * w, [v["per_class_iou"][cl] for cl in CLASSES], w,
                   color=c, label=f"{r} (mIoU {v['miou']:.3f})")

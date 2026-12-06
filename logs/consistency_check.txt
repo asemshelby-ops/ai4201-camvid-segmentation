@@ -1,8 +1,8 @@
-pool size: 3966 distinct numeric values from results/, logs/, configs/, requirements.txt
-HANDOFF.md: 744 numbers checked, 0 unmatched
+pool size: 3965 distinct numeric values from results/, logs/, configs/, requirements.txt
+HANDOFF.md: 743 numbers checked, 0 unmatched
 ERROR_FACTS.md: 267 numbers checked, 0 unmatched
 EXPERIMENTS.md: 90 numbers checked, 0 unmatched
-README.md: 44 numbers checked, 0 unmatched
+README.md: 45 numbers checked, 0 unmatched
 key facts independently recomputed from confusion matrices / epoch logs / timing / ledger: 139 checked, 0 missing from HANDOFF.md
-whitelisted constants: 8100 (time budget in seconds (2h15m) - definition); 1000 (definition of FPS = 1000 / ms); 2015 (publication year in a method citation); 4201 (course code AI4201);  (student ID)
+whitelisted constants: 8100 (time budget in seconds (2h15m) - definition); 1000 (definition of FPS = 1000 / ms); 2015 (publication year in a method citation); 4201 (course code AI4201)
 TOTAL: 1145 numbers checked + 139 key facts, 0 problems -> CONSISTENCY CHECK PASSED

@@ -5,7 +5,7 @@
     {
       "class": "Pole",
       "iou": 0.1746355578170635,
-      "recall": 0.5189388
+      "recall": 0.5189384423599228
     },
     {
       "class": "SignSymbol",
@@ -15,7 +15,7 @@
     {
       "class": "Fence",
       "iou": 0.249247370913151,
-      "recall": 0.40222716
+      "recall": 0.40222441288423716
     }
   ],
   "test_best3_classes_by_iou": [
@@ -124,7 +124,7 @@
     "miou": 0.13716092338347735,
     "pixel_acc": -0.0061289973367116835,
     "mean_recall": 0.24597704535804493,
-    "miou_native_360x480": 0.1377812,
+    "miou_native_360x480": 0.1374486221297812,
     "pixel_acc_native_360x480": -0.005918125452410106
   },
   "test_minus_val_miou": {
