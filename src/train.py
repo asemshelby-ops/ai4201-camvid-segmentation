@@ -76,6 +76,7 @@ def write_epoch_csv(path, history):
 
 
 def atomic_save(obj, path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".tmp"
     torch.save(obj, tmp)
     os.replace(tmp, path)
@@ -195,8 +196,13 @@ def train(cfg, stop_after_epoch=None, fresh=False, charge_budget=True, time_cate
             break
 
     h = state["history"]
+    if h and not os.path.exists(csv_path):
+        write_epoch_csv(csv_path, h)
+    dev_name = (torch.cuda.get_device_name(0) if device.type == "cuda"
+                else f"CPU ({threads} threads)")
     summary = {
         "run": run, "description": cfg.get("description", ""), "device": str(device),
+        "device_name": dev_name,
         "cpu_threads": threads, "amp": amp, "resolution_hw": d["size"],
         "batch_size": d["batch_size"], "params_total": info["params_total"],
         "weights_source": info["weights_source"],

@@ -206,8 +206,8 @@ def architecture():
 
 
 # -------------------------------------------------------------------- curves
-def plot_curves(run):
-    df = pd.read_csv(os.path.join(LOGS, f"{run}_epochs.csv"))
+def plot_curves(run, csv_path=None, out_fig=None):
+    df = pd.read_csv(csv_path or os.path.join(LOGS, f"{run}_epochs.csv"))
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
     ax[0].plot(df["epoch"], df["train_loss"], "-o", ms=3, color=C_BLUE, label="train loss")
     ax[0].plot(df["epoch"], df["val_loss"], "-o", ms=3, color=C_ORANGE, label="val loss")
@@ -222,19 +222,28 @@ def plot_curves(run):
     for a in ax:
         a.grid(alpha=0.3, linewidth=0.5)
         a.xaxis.get_major_locator().set_params(integer=True)
-    _save(fig, f"{run}_curves.png")
+    if out_fig:
+        os.makedirs(os.path.dirname(os.path.abspath(out_fig)), exist_ok=True)
+        fig.savefig(out_fig)
+        plt.close(fig)
+        print("saved", out_fig)
+    else:
+        _save(fig, f"{run}_curves.png")
 
 
 # ------------------------------------------------------- final-eval figures
-def confusion_matrix_fig(final):
+def confusion_matrix_fig(final, test_metrics_path=None, out_csv=None, out_fig=None):
     """Row-normalised (each GT row sums to 100%) 11x11 pixel confusion matrix on TEST."""
-    t = load_json(os.path.join(RES, "test_metrics.json"))["final"]
+    raw = load_json(test_metrics_path or os.path.join(RES, "test_metrics.json"))
+    t = raw["final"] if "final" in raw else raw
     assert t["run"] == final
     mat = np.array(t["confusion_matrix"], dtype=np.float64)
     row_sum = mat.sum(axis=1, keepdims=True)
     norm = np.divide(100.0 * mat, row_sum, out=np.zeros_like(mat), where=row_sum > 0)
+    csv_target = out_csv or os.path.join(RES, "test_confusion_row_normalized.csv")
+    os.makedirs(os.path.dirname(os.path.abspath(csv_target)), exist_ok=True)
     pd.DataFrame(norm, index=CLASSES, columns=CLASSES).to_csv(
-        os.path.join(RES, "test_confusion_row_normalized.csv"), index_label="gt_class \\ predicted")
+        csv_target, index_label="gt_class \\ predicted")
     fig, ax = plt.subplots(figsize=(8.6, 7.2))
     im = ax.imshow(norm, cmap="Blues", vmin=0, vmax=100)
     for i in range(NUM_CLASSES):
@@ -250,16 +259,22 @@ def confusion_matrix_fig(final):
     for sp in ax.spines.values():
         sp.set_visible(False)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, label="% of ground-truth pixels")
-    _save(fig, "confusion_matrix.png")
+    if out_fig:
+        os.makedirs(os.path.dirname(os.path.abspath(out_fig)), exist_ok=True)
+        fig.savefig(out_fig)
+        plt.close(fig)
+        print("saved", out_fig)
+    else:
+        _save(fig, "confusion_matrix.png")
 
 
 @torch.inference_mode()
-def qualitative(final, k=4):
+def qualitative(final, k=4, per_image_csv=None, out_dir=None, prefix="", out_csv=None):
     """Best / worst k TEST images by per-image mIoU: Image | GT | Prediction | Error map."""
     from data import CamVid
     from evaluate import load_best
     from metrics import image_miou
-    df = pd.read_csv(os.path.join(RES, f"test_per_image_{final}.csv")).sort_values("miou")
+    df = pd.read_csv(per_image_csv or os.path.join(RES, f"test_per_image_{final}.csv")).sort_values("miou")
     model, ck, _ = load_best(final)
     device = next(model.parameters()).device
     cfg = ck["config"]
@@ -294,8 +309,17 @@ def qualitative(final, k=4):
         fig.suptitle(f"{kind.capitalize()} {k} TEST images by per-image mIoU - final model {final} "
                      f"({cfg['data']['size'][0]}x{cfg['data']['size'][1]})", y=0.995)
         fig.subplots_adjust(wspace=0.03, hspace=0.16, bottom=0.085, top=0.94)
-        _save(fig, f"qualitative_{kind}.png")
-    pd.DataFrame(sel).to_csv(os.path.join(RES, "qualitative_selection.csv"), index=False)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+            p = os.path.join(out_dir, f"{prefix}qualitative_{kind}.png")
+            fig.savefig(p)
+            plt.close(fig)
+            print("saved", p)
+        else:
+            _save(fig, f"{prefix}qualitative_{kind}.png")
+    csv_target = out_csv or os.path.join(RES, "qualitative_selection.csv")
+    os.makedirs(os.path.dirname(os.path.abspath(csv_target)), exist_ok=True)
+    pd.DataFrame(sel).to_csv(csv_target, index=False)
 
 
 def resolution_vs_time_fig():

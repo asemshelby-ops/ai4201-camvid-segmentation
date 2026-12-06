@@ -94,3 +94,10 @@ Existing CPU results (R0–R4) were kept untouched; any finding that would chang
 - **Severity:** **INFO**
 - **Location:** `src/train.py:112`
 - **Description:** Constructing `torch.amp.GradScaler("cuda", enabled=False)` when CUDA is unavailable is a safe no-op, though newer PyTorch builds may emit a warning. Guarded cleanly without changing training behavior.
+
+### INFO-4 — Remote `origin/main` (`9ae9660`) float truncation from privacy scrub
+- **Severity:** **HIGH (remote data integrity — repaired)**
+- **Location:** 29 files across `results/` and `logs/` on `origin/main` (`9ae9660`)
+- **Description:** When `origin/main` was rewritten to scrub the student ID, a regex matched `44\d{7}` substrings inside floating-point values (e.g. `0.344272613555784` -> `0.355784` in `results/R4/summary.json`, `0.8532622449057268` -> `0.8532622` in `logs/eval_recheck.txt`).
+- **Resolution:** **Repaired** by reconciling `main` onto `origin/main` (keeping the scrubbed history and `README.md` header) and restoring the exact, uncorrupted CPU `results/` and `logs/` files from the original local commit (`2fe89aa`), plus removing the empty `""` entry left in `src/check_handoff.py:WHITELIST`.
+

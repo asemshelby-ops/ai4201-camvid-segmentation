@@ -268,7 +268,7 @@ python src/timing.py --final {F} --runs {RUNS}                # inference timing
 python src/evaluate.py --table {RUNS} --final {F} --baseline {B}
 python src/analysis.py --runs {RUNS} --final {F} --baseline {B} --pairs {PAIRS}
 python src/figures.py final --final {F} --baseline {B} --runs {RUNS}
-python src/make_reports.py --final {F} --baseline {B} --runs {RUNS} --res-parent {P}
+python src/make_reports.py --final {F} --baseline {B} --runs {RUNS} --res-parent {P} --pairs {PAIRS}
 python src/check_handoff.py                                   # numbers in the documents vs results/
 ```"""
 
